@@ -188,18 +188,19 @@ public class AuthenticationFacade extends AbstractSegueFacade {
     @Operation(summary = "Get the SSO login redirect URL for an authentication provider.")
     public final Response authenticate(@Context final HttpServletRequest request,
                                        @PathParam("provider") final String signinProvider,
-                                       @QueryParam("signup") final boolean isSignUp) {
+                                       @QueryParam("signup") final boolean isSignUp,
+                                       @QueryParam("isAgeRestricted") final boolean isAgeRestricted) {
         
         if (userManager.isRegisteredUserLoggedIn(request)) {
             // if they are already logged in then we do not want to proceed with
             // this authentication flow. We can just return an error response
             return new SegueErrorResponse(Status.BAD_REQUEST,
-                    "The user is already logged in. You cannot authenticate again.").toResponse();            
+                    "The user is already logged in. You cannot authenticate again.").toResponse();
         }
         
         try {
             Map<String, URI> redirectResponse = new ImmutableMap.Builder<String, URI>()
-                    .put(REDIRECT_URL, userManager.authenticate(request, signinProvider, isSignUp)).build();
+                    .put(REDIRECT_URL, userManager.authenticate(request, signinProvider, isSignUp, isAgeRestricted)).build();
             
             return Response.ok(redirectResponse).build();
         }  catch (IOException e) {

@@ -183,8 +183,10 @@ public class UserAccountManager implements IUserAccountManager {
      * @throws IOException                            -
      * @throws AuthenticationProviderMappingException - as per exception description.
      */
-    public URI authenticate(final HttpServletRequest request, final String provider, final boolean isSignUp)
+    public URI authenticate(final HttpServletRequest request, final String provider, final boolean isSignUp,
+                            final boolean isAgeRestricted)
             throws IOException, AuthenticationProviderMappingException {
+        request.getSession().setAttribute(AGE_RESTRICTED_PARAM_NAME, isAgeRestricted);
         return this.userAuthenticationManager.getThirdPartyAuthURI(request, provider, isSignUp);
     }
 
@@ -206,6 +208,7 @@ public class UserAccountManager implements IUserAccountManager {
             throws IOException, AuthenticationProviderMappingException {
         // record our intention to link an account.
         request.getSession().setAttribute(LINK_ACCOUNT_PARAM_NAME, Boolean.TRUE);
+        request.getSession().setAttribute(AGE_RESTRICTED_PARAM_NAME, Boolean.FALSE);
 
         return this.userAuthenticationManager.getThirdPartyAuthURI(request, provider, false);
     }
@@ -237,9 +240,10 @@ public class UserAccountManager implements IUserAccountManager {
             AuthenticatorSecurityException, NoUserException, IOException, SegueDatabaseException,
             AuthenticationCodeException, CodeExchangeException, CrossSiteRequestForgeryException {
         IAuthenticator authenticator = this.userAuthenticationManager.mapToProvider(provider);
+        boolean isAgeRestricted = Boolean.TRUE.equals(request.getSession().getAttribute(AGE_RESTRICTED_PARAM_NAME));
         // get the auth provider user data.
         UserFromAuthProvider providerUserDO = this.userAuthenticationManager.getThirdPartyUserInformation(request,
-                provider);
+                provider, isAgeRestricted);
 
         // if the UserFromAuthProvider exists then this is a login request so process it.
         RegisteredUser userFromLinkedAccount = this.userAuthenticationManager.getSegueUserFromLinkedAccount(
@@ -279,6 +283,10 @@ public class UserAccountManager implements IUserAccountManager {
                     authenticator.getAuthenticationProvider(), providerUserDO);
             RegisteredUserDTO segueUserDTO = this.logUserIn(request, response, segueUserDO, rememberMe);
             segueUserDTO.setFirstLogin(true);
+
+            if (isAgeRestricted) {
+                segueUserDTO.setEmailVerificationStatus(EmailVerificationStatus.AGE_RESTRICTED);
+            }
 
             try {
                 ImmutableMap<String, Object> emailTokens = ImmutableMap.of("provider", authenticator.getFriendlyName());
@@ -1811,6 +1819,7 @@ public class UserAccountManager implements IUserAccountManager {
 
         RegisteredUser newLocalUser = this.dtoMapper.mapToRegisteredUser(userFromProvider);
         newLocalUser.setRegistrationDate(new Date());
+
 
         // register user
         RegisteredUser newlyRegisteredUser = database.registerNewUserWithProvider(newLocalUser,

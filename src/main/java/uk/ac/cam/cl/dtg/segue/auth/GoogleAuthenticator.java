@@ -221,7 +221,7 @@ public class GoogleAuthenticator implements IOAuth2Authenticator {
     }
 
     @Override
-    public synchronized UserFromAuthProvider getUserInfo(final String internalProviderReference)
+    public synchronized UserFromAuthProvider getUserInfo(final String internalProviderReference, final boolean isAgeRestricted)
             throws NoUserException, AuthenticatorSecurityException {
         Credential credentials = credentialStore.getIfPresent(internalProviderReference);        
         if (verifyAccessTokenIsValid(credentials)) {
@@ -243,7 +243,8 @@ public class GoogleAuthenticator implements IOAuth2Authenticator {
             log.error("IO error occurred while trying to retrieve user information!", e);
         }
         if (userInfo != null && userInfo.getId() != null) {
-            EmailVerificationStatus emailStatus = userInfo.isVerifiedEmail() ? EmailVerificationStatus.VERIFIED : EmailVerificationStatus.NOT_VERIFIED;
+            EmailVerificationStatus emailStatus = isAgeRestricted ? EmailVerificationStatus.AGE_RESTRICTED
+                    : userInfo.isVerifiedEmail() ? EmailVerificationStatus.VERIFIED : EmailVerificationStatus.NOT_VERIFIED;
             String email = userInfo.getEmail();
             if (null == email) {
                 email = userInfo.getId() + "-google";

@@ -141,7 +141,8 @@ public class RaspberryPiOidcAuthenticator implements IOAuth2AuthenticatorWithSig
     }
 
     @Override
-    public synchronized UserFromAuthProvider getUserInfo(String internalProviderReference) throws NoUserException, IOException, AuthenticatorSecurityException {
+    public synchronized UserFromAuthProvider getUserInfo(final String internalProviderReference, final boolean isAgeRestricted)
+            throws NoUserException, IOException, AuthenticatorSecurityException {
         IdTokenResponse response = credentialStore.getIfPresent(internalProviderReference);
 
         // Make sure we have an ID token
@@ -160,7 +161,7 @@ public class RaspberryPiOidcAuthenticator implements IOAuth2AuthenticatorWithSig
             throw new AuthenticatorSecurityException("ID token is invalid - possible indication of tampering.");
         }
 
-        boolean isUnder13 = idToken.getPayload().get("email").equals("dummy@example.com");
+        boolean isAgeRestrictedByRPF = idToken.getPayload().get("email").equals("dummy@example.com");
 
         // Read claims from the ID token - no need to go to the UserInfo endpoint, as everything is here
         // Names are obtained differently across u13 and o13 users, so handled separately below
@@ -175,7 +176,7 @@ public class RaspberryPiOidcAuthenticator implements IOAuth2AuthenticatorWithSig
             country = null;
         }
 
-        if (isUnder13) {
+        if (isAgeRestrictedByRPF) {
             String username = (String) idToken.getPayload().get("username");
 
             if (null == username || null == email || null == sub) {
@@ -207,7 +208,9 @@ public class RaspberryPiOidcAuthenticator implements IOAuth2AuthenticatorWithSig
                 // unreasonable assumptions about the structure of names, but it's the best we can do.
                 List<String> givenNameFamilyName = getGivenNameFamilyName(nickname, fullName);
 
-                EmailVerificationStatus emailStatus = emailVerified ? EmailVerificationStatus.VERIFIED : EmailVerificationStatus.NOT_VERIFIED;
+                // If the user chose 11-12 on Ada, but then chose 13+ on RPF, still restrict the account
+                EmailVerificationStatus emailStatus = isAgeRestricted ? EmailVerificationStatus.AGE_RESTRICTED
+                        : emailVerified ? EmailVerificationStatus.VERIFIED : EmailVerificationStatus.NOT_VERIFIED;
 
                 // Use the IdP's unique ID for the user ('sub') as the unique (per identity provider) user ID.
                 return new UserFromAuthProvider(
