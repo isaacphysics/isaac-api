@@ -351,6 +351,49 @@ public class UsersFacade extends AbstractSegueFacade {
     }
 
     /**
+     * Set a user's email verification status to AGE_RESTRICTED.
+     *
+     * Students may set their own status, and admins/event managers may set any student's status.
+     * Only student accounts can be age restricted.
+     *
+     * @param request - for authentication and authorisation checks.
+     * @param userIdOfInterest - ID of user whose status should be changed.
+     * @return an HTTP response indicating the outcome.
+     */
+    @POST
+    @Path("users/{user_id}/age_restrict")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Set a user's email verification status to AGE_RESTRICTED.")
+    public Response setUserEmailVerificationStatusAgeRestricted(@Context final HttpServletRequest request,
+                                                                @PathParam("user_id") final Long userIdOfInterest) {
+        try {
+            RegisteredUserDTO currentUser = this.userManager.getCurrentRegisteredUser(request);
+            boolean modifyingSelf = currentUser.getId().equals(userIdOfInterest);
+            boolean hasAdminPermission = Role.ADMIN.equals(currentUser.getRole()) || Role.EVENT_MANAGER.equals(currentUser.getRole());
+
+            if (!modifyingSelf && !hasAdminPermission) {
+                return SegueErrorResponse.getIncorrectRoleResponse();
+            }
+
+            RegisteredUserDTO userOfInterest = this.userManager.getUserDTOById(userIdOfInterest);
+            if (!Role.STUDENT.equals(userOfInterest.getRole())) {
+                return new SegueErrorResponse(Status.FORBIDDEN, "Only student accounts can be marked as age restricted.").toResponse();
+            }
+
+            this.userManager.updateUserEmailVerificationStatus(userIdOfInterest, EmailVerificationStatus.AGE_RESTRICTED);
+            return Response.ok().build();
+        } catch (final NoUserLoggedInException e) {
+            return SegueErrorResponse.getNotLoggedInResponse();
+        } catch (final NoUserException e) {
+            log.warn("Requested to age restrict account ({}) that does not exist!", userIdOfInterest);
+            // Return OK so we don't leak account existence.
+            return Response.ok().build();
+        } catch (final SegueDatabaseException e) {
+            return new SegueErrorResponse(Status.INTERNAL_SERVER_ERROR, "Could not save new email verification status to the database").toResponse();
+        }
+    }
+
+    /**
      * An endpoint for group managers (often teachers) to send a password reset request email to group members without
      * having to know the group members account email.
      *
