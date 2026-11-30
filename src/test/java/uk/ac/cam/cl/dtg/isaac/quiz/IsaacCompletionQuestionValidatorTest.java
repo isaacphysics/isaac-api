@@ -8,6 +8,8 @@ import uk.ac.cam.cl.dtg.isaac.dos.IsaacMultiChoiceQuestion;
 import uk.ac.cam.cl.dtg.isaac.dos.QuestionValidationResponse;
 import uk.ac.cam.cl.dtg.isaac.dos.content.Choice;
 import uk.ac.cam.cl.dtg.isaac.dos.content.Content;
+import uk.ac.cam.cl.dtg.isaac.dos.content.ContentBase;
+import uk.ac.cam.cl.dtg.isaac.dos.content.StringChoice;
 import uk.ac.cam.cl.dtg.isaac.dto.IsaacCompletionQuestionDTO;
 import uk.ac.cam.cl.dtg.isaac.dto.IsaacMultiChoiceQuestionDTO;
 import uk.ac.cam.cl.dtg.isaac.dto.IsaacQuestionPageDTO;
@@ -29,23 +31,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class IsaacCompletionQuestionValidatorTest {
     private IsaacCompletionQuestionValidator questionValidator;
+    private IsaacCompletionQuestion question;
 
     @BeforeEach
     public final void setUp() {
         questionValidator = new IsaacCompletionQuestionValidator();
+        question = new IsaacCompletionQuestion();
+        question.setId("page|section_complete");
     }
 
     @Test
-    public final void anyAnswer_IsCorrect_WithDefaultFeedbackAsExplanation() {
-        IsaacCompletionQuestion question = new IsaacCompletionQuestion();
-        question.setId("page|section_complete");
+    public final void emptyChoice_IsCorrect_WithDefaultFeedbackAsExplanation() {
         Content feedback = new Content("Good Job!");
         question.setDefaultFeedback(feedback);
 
-        Choice answer = new Choice();
-        answer.setValue("completed");
-
-        QuestionValidationResponse questionValidationResponse = questionValidator.validateQuestionResponse(question, answer);
+        QuestionValidationResponse questionValidationResponse =
+                questionValidator.validateQuestionResponse(question, new Choice());
 
         assertTrue(questionValidationResponse.isCorrect());
         assertEquals("page|section_complete", questionValidationResponse.getQuestionId());
@@ -54,15 +55,40 @@ public class IsaacCompletionQuestionValidatorTest {
 
     @Test
     public final void otherQuestionType_IsRejected() {
-        assertThrows(IllegalArgumentException.class,
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> questionValidator.validateQuestionResponse(new IsaacMultiChoiceQuestion(), new Choice()));
+        assertTrue(exception.getMessage().contains("only works with IsaacCompletionQuestions"));
     }
 
+    @Test
+    public final void choiceWithValue_IsRejected() {
+        Choice answer = new Choice();
+        answer.setValue("completed");
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> questionValidator.validateQuestionResponse(question, answer));
+        assertTrue(exception.getMessage().contains("Expected an empty Choice for IsaacCompletionQuestion"));
+    }
 
     @Test
-    public final void completionQuestions_AreNotMarkableQuestionParts() {
+    public final void choiceWithChildren_IsRejected() {
+        Choice answer = new Choice();
+        answer.setChildren(List.<ContentBase>of(new Content("some data")));
 
-        //Create two questions, put them in an accordion, and test that it returns only the markable one
+        assertThrows(IllegalArgumentException.class, () -> questionValidator.validateQuestionResponse(question, answer));
+    }
+
+    @Test
+    public final void choiceSubclass_IsRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> questionValidator.validateQuestionResponse(question, new StringChoice()));
+    }
+
+    @Test
+    public final void completionQuestions_AreMarkableQuestionParts() {
+
+        //Create two questions, put them in an accordion, and test that both count as markable parts, so that a page
+        //isn't complete until its completion questions are answered too
         IsaacMultiChoiceQuestionDTO multiChoice = new IsaacMultiChoiceQuestionDTO();
         multiChoice.setId("page|multi_choice");
 
@@ -80,10 +106,8 @@ public class IsaacCompletionQuestionValidatorTest {
 
         List<QuestionDTO> markableParts = GameManager.getAllMarkableQuestionPartsDFSOrder(page);
 
-        assertEquals(List.of(multiChoice), markableParts);
+        assertEquals(List.of(multiChoice, completion), markableParts);
 
     }
 
 }
-
-
