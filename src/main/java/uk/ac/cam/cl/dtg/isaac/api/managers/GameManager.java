@@ -801,8 +801,8 @@ public class GameManager {
     private static List<QuestionDTO> filterQuestionParts(final Collection<ContentDTO> contentToFilter) {
         List<QuestionDTO> results = Lists.newArrayList();
         for (ContentDTO possibleQuestion : contentToFilter) {
-            if (!(possibleQuestion instanceof QuestionDTO) || (possibleQuestion instanceof IsaacQuickQuestionDTO)) {
-                // we are not interested if this is not a question or a quick question
+            if (!(possibleQuestion instanceof QuestionDTO) || possibleQuestion instanceof IsaacQuickQuestionDTO) {
+                // we are not interested if this is not a question or if it is a quick question.
                 continue;
             }
             QuestionDTO question = (QuestionDTO) possibleQuestion;
@@ -818,8 +818,8 @@ public class GameManager {
     private static List<Question> filterDOQuestionParts(final Collection<Content> contentToFilter) {
         List<Question> results = Lists.newArrayList();
         for (Content possibleQuestion : contentToFilter) {
-            if (!(possibleQuestion instanceof Question) || (possibleQuestion instanceof IsaacQuickQuestion)) {
-                // we are not interested if this is not a question or a quick question
+            if (!(possibleQuestion instanceof Question) || possibleQuestion instanceof IsaacQuickQuestion) {
+                // we are not interested if this is not a question or if it is a quick question.
                 continue;
             }
             Question question = (Question) possibleQuestion;
