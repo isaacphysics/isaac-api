@@ -389,9 +389,7 @@ public class UsersFacade extends AbstractSegueFacade {
         } catch (final NoUserLoggedInException e) {
             return SegueErrorResponse.getNotLoggedInResponse();
         } catch (final NoUserException e) {
-            log.warn("Requested to age restrict account ({}) that does not exist!", userIdOfInterest);
-            // Return OK so we don't leak account existence.
-            return Response.ok().build();
+            return SegueErrorResponse.getResourceNotFoundResponse("Unable to age restrict account as user account could not be found.");
         } catch (final SegueDatabaseException e) {
             return new SegueErrorResponse(Status.INTERNAL_SERVER_ERROR, "Could not save new email verification status to the database").toResponse();
         }
