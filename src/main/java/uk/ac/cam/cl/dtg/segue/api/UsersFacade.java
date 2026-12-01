@@ -380,6 +380,10 @@ public class UsersFacade extends AbstractSegueFacade {
                 return new SegueErrorResponse(Status.FORBIDDEN, "Only student accounts can be marked as age restricted.").toResponse();
             }
 
+            if (EmailVerificationStatus.AGE_RESTRICTED.equals(userOfInterest.getEmailVerificationStatus())) {
+                return Response.ok().build();
+            }
+
             this.userManager.updateUserEmailVerificationStatus(userIdOfInterest, EmailVerificationStatus.AGE_RESTRICTED);
             return Response.ok().build();
         } catch (final NoUserLoggedInException e) {
