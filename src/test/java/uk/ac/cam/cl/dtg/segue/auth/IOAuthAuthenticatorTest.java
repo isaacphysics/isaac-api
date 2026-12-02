@@ -74,7 +74,7 @@ public abstract class IOAuthAuthenticatorTest {
     @Test
     public final void getUserInfo_nullReference_throwsException() throws NoUserException, IOException, AuthenticatorSecurityException {
         try {
-            authenticator.getUserInfo(null);
+            authenticator.getUserInfo(null, false);
             fail("Exception should have been thrown.");
         } catch (NullPointerException e) {
             // fine

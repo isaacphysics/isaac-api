@@ -173,7 +173,7 @@ public class MicrosoftAuthenticator implements IOAuth2Authenticator {
     }
 
     @Override
-    public synchronized UserFromAuthProvider getUserInfo(final String internalProviderReference)
+    public synchronized UserFromAuthProvider getUserInfo(final String internalProviderReference, final boolean isAgeRestricted)
             throws AuthenticatorSecurityException, NoUserException {
         String tokenStr = credentialStore.getIfPresent(internalProviderReference);
         var token = parseAndVerifyToken(tokenStr);
@@ -181,6 +181,9 @@ public class MicrosoftAuthenticator implements IOAuth2Authenticator {
                 token.getClaim("given_name").asString(),
                 token.getClaim("family_name").asString(),
                 token);
+
+        EmailVerificationStatus emailStatus = isAgeRestricted ? EmailVerificationStatus.AGE_RESTRICTED
+                : EmailVerificationStatus.NOT_VERIFIED;
 
         return new UserFromAuthProvider(
                 // use "oid" over "sub" because oid is the same across app registrations, and we might need to
@@ -190,7 +193,7 @@ public class MicrosoftAuthenticator implements IOAuth2Authenticator {
                 name.getLeft(),
                 name.getRight(),
                 token.getClaim("email").asString(),
-                EmailVerificationStatus.NOT_VERIFIED,
+                emailStatus,
                 null, null, null, null,
                 false
         );

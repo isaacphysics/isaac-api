@@ -291,6 +291,8 @@ public final class Constants {
      */
     public static final String LINK_ACCOUNT_PARAM_NAME = "LINK_ACCOUNT_PARAM_NAME";
 
+    public static final String AGE_RESTRICTED_PARAM_NAME = "AGE_RESTRICTED_PARAM_NAME";
+
     public static final String STATE_PARAM_NAME = "state";
     public static final String CLIENT_ID_PARAM_NAME = "client_id";
     public static final String CALLBACK_URI_PARAM_NAME = "redirect_uri";

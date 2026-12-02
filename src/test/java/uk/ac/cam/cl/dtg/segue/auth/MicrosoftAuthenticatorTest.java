@@ -264,7 +264,7 @@ class MicrosoftAuthenticatorTest {
 
                 @Test
                 void getUserInfo_noSuchToken_throwsError() {
-                    Executable act = () -> subject(getStore()).getUserInfo("no_token_for_id");
+                    Executable act = () -> subject(getStore()).getUserInfo("no_token_for_id", false);
                     assertError(act, AuthenticatorSecurityException.class, "Token verification: TOKEN_MISSING");
                 }
             }
@@ -459,7 +459,7 @@ class GetUserInfoHelpers extends Helpers {
         Pair<Server, KeySetServlet> keySetServer =
                 KeySetServlet.startServer(8888, List.of(validSigningKey, anotherValidSigningKey));
         try {
-            return subject.getUserInfo("the_internal_id");
+            return subject.getUserInfo("the_internal_id", false);
         } finally {
             keySetServer.getLeft().stop();
         }
