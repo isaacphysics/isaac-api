@@ -1842,7 +1842,6 @@ public class UserAccountManager implements IUserAccountManager {
         RegisteredUser newLocalUser = this.dtoMapper.mapToRegisteredUser(userFromProvider);
         newLocalUser.setRegistrationDate(new Date());
 
-
         // register user
         RegisteredUser newlyRegisteredUser = database.registerNewUserWithProvider(newLocalUser,
                 federatedAuthenticator, userFromProvider.getProviderUserId());
