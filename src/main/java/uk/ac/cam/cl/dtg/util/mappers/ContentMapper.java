@@ -303,7 +303,6 @@ public interface ContentMapper {
     @Mapping(target = "passMark", ignore = true)
     @Mapping(target = "difficulty", ignore = true)
     @Mapping(target = "description", ignore = true)
-    @Mapping(target = "creationContext", ignore = true)
     @Mapping(target = "contentType", ignore = true)
     @Mapping(target = "boardId", ignore = true)
     @SubclassMapping(source = SeguePageDTO.class, target = GameboardItem.class)
@@ -318,7 +317,6 @@ public interface ContentMapper {
     @Mapping(target = "passMark", ignore = true)
     @Mapping(target = "difficulty", ignore = true)
     @Mapping(target = "description", ignore = true)
-    @Mapping(target = "creationContext", ignore = true)
     @Mapping(target = "contentType", ignore = true)
     @Mapping(target = "boardId", ignore = true)
     GameboardItem mapSeguePageDTOtoGameboardItem(SeguePageDTO source);
