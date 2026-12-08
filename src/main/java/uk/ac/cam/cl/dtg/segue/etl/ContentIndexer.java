@@ -27,6 +27,7 @@ import uk.ac.cam.cl.dtg.isaac.dos.content.ContentBase;
 import uk.ac.cam.cl.dtg.isaac.dos.content.CoordinateChoice;
 import uk.ac.cam.cl.dtg.isaac.dos.content.CoordinateItem;
 import uk.ac.cam.cl.dtg.isaac.dos.content.DndChoice;
+import uk.ac.cam.cl.dtg.isaac.dos.content.DndItem;
 import uk.ac.cam.cl.dtg.isaac.dos.content.EmailTemplate;
 import uk.ac.cam.cl.dtg.isaac.dos.content.Formula;
 import uk.ac.cam.cl.dtg.isaac.dos.content.InlineRegion;
@@ -1196,11 +1197,13 @@ public class ContentIndexer {
 
             if (q.getChoices() != null && hasDropZones) {
                 List<DndChoice> choicesWithItems = q.getChoices().stream()
-                        .filter(c -> c instanceof DndChoice dndChoice && dndChoice.getItems() != null)
+                        .filter(c -> c instanceof DndChoice dndChoice && dndChoice.getItems() != null
+                                && dndChoice.getItems().stream().noneMatch(Objects::isNull))
                         .map(DndChoice.class::cast)
                         .toList();
 
-                if (choicesWithItems.stream().anyMatch(c -> c.isCorrect() && dropZones.size() != c.getItems().size())) {
+                if (choicesWithItems.stream().anyMatch(c -> c.isCorrect()
+                        && !c.getItems().stream().map(DndItem::getDropZoneId).collect(Collectors.toSet()).containsAll(dropZones))) {
                     this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
                             + " contains a correct answer that doesn't use all drop zones.", indexProblemCache);
                 }

@@ -136,11 +136,11 @@ public class IsaacDndValidator implements IValidator {
         logMessages.forEach(log::error);
 
         if (!userMessages.isEmpty()) {
-            return userMessages;
+            return userMessages.stream().distinct().toList();
         }
 
         findProblemsWithChoice((IsaacDndQuestion) question, (DndChoice) choice, "You provided ", new ArrayList<>(), userMessages);
-        return userMessages;
+        return userMessages.stream().distinct().toList();
     }
 
     /**
@@ -190,6 +190,11 @@ public class IsaacDndValidator implements IValidator {
             logMessages.add(logPrefix + "no items");
             userMessages.add(userPrefix + "an empty answer.");
             return;
+        }
+        if (choice.getItems().stream().anyMatch(Objects::isNull)) {
+            logMessages.add(logPrefix + "a missing item");
+            userMessages.add(userPrefix + "an invalid answer.");
+            return; // Return early, the remaining checks can't handle missing items
         }
         if (choice.getItems().stream().anyMatch(i -> i.getClass() != DndItem.class)) {
             logMessages.add(logPrefix + "an invalid item");
