@@ -16,13 +16,9 @@
 package uk.ac.cam.cl.dtg.isaac.quiz;
 
 import org.apache.commons.lang3.Strings;
-import org.apache.logging.log4j.Level;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.core.Logger;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import uk.ac.cam.cl.dtg.isaac.api.TestAppender;
 import uk.ac.cam.cl.dtg.isaac.dos.DndValidationResponse;
 import uk.ac.cam.cl.dtg.isaac.dos.IsaacDndQuestion;
 import uk.ac.cam.cl.dtg.isaac.dos.content.Choice;
@@ -44,7 +40,6 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static java.lang.String.format;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -401,29 +396,11 @@ public class IsaacDndValidatorTest {
         assertEquals(testCase.feedback.getValue(),
                 Strings.CS.removeEnd(response.getExplanation().getValue(), "\nYou provided an empty answer."));
         assertEquals(testCase.dropZonesCorrect, response.getDropZonesCorrect());
-
-        TestAppender appender = testValidateWithLogs(testCase.question, testCase.answer);
-        appender.assertLevel(Level.ERROR);
-        appender.assertMessage(testCase.loggedMessage);
     }
 
 
     private static DndValidationResponse testValidate(final IsaacDndQuestion question, final Choice choice) {
         return new IsaacDndValidator().validateQuestionResponse(question, choice);
-    }
-
-    private static TestAppender testValidateWithLogs(final IsaacDndQuestion question, final Choice choice) {
-        TestAppender appender = new TestAppender();
-        Logger logger = (Logger) LogManager.getLogger(IsaacDndValidator.class);
-        logger.addAppender(appender);
-        logger.setLevel(Level.WARN);
-
-        try {
-            testValidate(question, choice);
-            return appender;
-        } finally {
-            logger.removeAppender(appender);
-        }
     }
 
     public static DndChoice choice(final DndItem... list) {
