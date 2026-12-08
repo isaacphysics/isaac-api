@@ -15,7 +15,6 @@
  */
 package uk.ac.cam.cl.dtg.isaac.quiz;
 
-import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -165,8 +164,7 @@ public class IsaacDndValidatorTest {
                                 correctChoice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2")))
                         .setAnswer(choice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2")))
                         .expectCorrect(false)
-                        .expectProblems("The question is invalid, because it has an answer with more items than we have gaps.",
-                                "You provided an answer with more items than we have gaps.")
+                        .expectProblems("The question is invalid, because it has an answer with more items than we have gaps.")
                         .expectNoDropZones()
         ).map(Arguments::of);
     }
@@ -392,9 +390,7 @@ public class IsaacDndValidatorTest {
 
         DndValidationResponse response = testValidate(testCase.question, testCase.answer);
         assertFalse(response.isCorrect());
-        // The default answer is empty, so its own problem is appended after the question's problems; ignore it
-        assertEquals(testCase.feedback.getValue(),
-                Strings.CS.removeEnd(response.getExplanation().getValue(), "\nYou provided an empty answer."));
+        assertEquals(testCase.feedback.getValue(), response.getExplanation().getValue());
         assertEquals(testCase.dropZonesCorrect, response.getDropZonesCorrect());
     }
 

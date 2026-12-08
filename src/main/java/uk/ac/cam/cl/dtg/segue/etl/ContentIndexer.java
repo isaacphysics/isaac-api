@@ -1195,12 +1195,17 @@ public class ContentIndexer {
             }
 
             if (q.getChoices() != null && hasDropZones) {
-                if (q.getChoices().stream().anyMatch(c -> c.isCorrect() && dropZones.size() != ((DndChoice) c).getItems().size())) {
+                List<DndChoice> choicesWithItems = q.getChoices().stream()
+                        .filter(c -> c instanceof DndChoice dndChoice && dndChoice.getItems() != null)
+                        .map(DndChoice.class::cast)
+                        .toList();
+
+                if (choicesWithItems.stream().anyMatch(c -> c.isCorrect() && dropZones.size() != c.getItems().size())) {
                     this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
                             + " contains a correct answer that doesn't use all drop zones.", indexProblemCache);
                 }
 
-                if (q.getChoices().stream().anyMatch(c -> ((DndChoice) c).getItems().stream().anyMatch(i -> !dropZones.contains(i.getDropZoneId())))) {
+                if (choicesWithItems.stream().anyMatch(c -> c.getItems().stream().anyMatch(i -> !dropZones.contains(i.getDropZoneId())))) {
                     this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
                             + " contains an answer with unrecognised drop zones.", indexProblemCache);
                 }

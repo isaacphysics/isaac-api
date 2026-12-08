@@ -135,6 +135,10 @@ public class IsaacDndValidator implements IValidator {
         findProblemsWithQuestion((IsaacDndQuestion) question, logMessages, userMessages);
         logMessages.forEach(log::error);
 
+        if (!userMessages.isEmpty()) {
+            return userMessages;
+        }
+
         findProblemsWithChoice((IsaacDndQuestion) question, (DndChoice) choice, "You provided ", new ArrayList<>(), userMessages);
         return userMessages;
     }
@@ -200,7 +204,10 @@ public class IsaacDndValidator implements IValidator {
             logMessages.add(logPrefix + "an item that is not in the question's items");
             userMessages.add(userPrefix + "an answer with unrecognised items.");
         }
-        Optional<Integer> correctNumberOfGaps = question.getChoices().stream().filter(Choice::isCorrect).findFirst().map(c -> ((DndChoice) c).getItems().size());
+        Optional<Integer> correctNumberOfGaps = question.getChoices().stream()
+            .filter(c -> c instanceof DndChoice dndChoice && dndChoice.isCorrect() && dndChoice.getItems() != null)
+            .findFirst()
+            .map(c -> ((DndChoice) c).getItems().size());
         if (correctNumberOfGaps.isPresent() && choice.getItems().size() > correctNumberOfGaps.get()) {
             logMessages.add(logPrefix + "more items than there are gaps");
             userMessages.add(userPrefix + "an answer with more items than we have gaps.");
