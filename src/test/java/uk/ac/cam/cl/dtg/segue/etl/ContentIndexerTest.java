@@ -392,8 +392,7 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-            String.format("Drag-and-drop Question: %s has a problem. This question doesn't have any drop zones.",
-                          dndQuestion.getId())));
+            "Drag-and-drop Question: " + dndQuestion.getId() + " doesn't have any drop zones."));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
@@ -416,8 +415,8 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-                String.format("Drag-and-drop Question: %s has a problem. This question contains duplicate drop zones.",
-                        dndQuestion.getId())));
+            "Drag-and-drop Question: " + dndQuestion.getId() + " contains duplicate drop zones.",
+            "Drag-and-drop Question: " + dndQuestion.getId() + " contains a correct answer that doesn't use all drop zones."));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
@@ -440,7 +439,7 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-                "Drag-and-drop Question: " + dndQuestion.getId() + ". This question contains a correct answer that doesn't use all drop zones."));
+                "Drag-and-drop Question: " + dndQuestion.getId() + " contains a correct answer that doesn't use all drop zones."));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
@@ -463,8 +462,7 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-                String.format("Drag-and-drop Question: %s has a problem. This question contains an answer with "
-                        + "unrecognised drop zones.", dndQuestion.getId())));
+            "Drag-and-drop Question: " + dndQuestion.getId() + " contains an answer with unrecognised drop zones."));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
@@ -489,8 +487,8 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-                String.format("Drag-and-drop Question: %s has a problem. The question is invalid, because it has an"
-                              + " answer with duplicate drop zones.", dndQuestion.getId())));
+                "DnD question (" + dndQuestion.getId() + ") contains a choice (null) with duplicate dropzone IDs",
+                "Drag-and-drop Question: " + dndQuestion.getId() + " contains a correct answer that doesn't use all drop zones."));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 

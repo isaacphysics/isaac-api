@@ -36,13 +36,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static java.lang.String.format;
-import static uk.ac.cam.cl.dtg.isaac.api.Constants.*;
+import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_NO_ANSWERS;
+import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_NO_CORRECT_ANSWERS;
 
 /** Validator that only provides functionality to validate Drag and drop questions. */
 public class IsaacDndValidator implements IValidator {
-    public static final String FEEDBACK_QUESTION_INVALID_ANS = "This choice is invalid.";
-    public static final String FEEDBACK_QUESTION_MISSING_ITEMS = "This question is missing items.";
-    public static final String FEEDBACK_ANSWER_NOT_ENOUGH = "Your answer does not contain an item for each gap.";
+    public static final String FEEDBACK_ANSWER_NOT_ENOUGH = "You did not provide a valid answer; it does not contain "
+                                                          + "an item for each gap.";
 
     private static final Logger log = LoggerFactory.getLogger(IsaacDndValidator.class);
 
@@ -130,14 +130,13 @@ public class IsaacDndValidator implements IValidator {
             throw new IllegalArgumentException(format("This validator only works with IsaacDndQuestions (%s is not an IsaacDndQuestion)", question.getId()));
         }
 
-        List<String> problems = getProblemsWithQuestion((IsaacDndQuestion) question);
-        if (!problems.isEmpty()) {
-            problems.forEach(log::error);
-        }
+        List<String> logMessages = new ArrayList<>();
+        List<String> userMessages = new ArrayList<>();
+        findProblemsWithQuestion((IsaacDndQuestion) question, logMessages, userMessages);
+        logMessages.forEach(log::error);
 
-        List<String> answerProblems = getProblemsWithChoice((IsaacDndQuestion) question, (DndChoice) choice);
-        problems.addAll(answerProblems);
-        return problems;
+        findProblemsWithChoice((IsaacDndQuestion) question, (DndChoice) choice, "You provided ", new ArrayList<>(), userMessages);
+        return userMessages;
     }
 
     /**
@@ -147,56 +146,69 @@ public class IsaacDndValidator implements IValidator {
      * @return a list of problems, empty if no problems were found
      */
     public static List<String> getProblemsWithQuestion(final IsaacDndQuestion question) {
-        List<String> problems = new ArrayList<>();
+        List<String> logMessages = new ArrayList<>();
+        findProblemsWithQuestion(question, logMessages, new ArrayList<>());
+        return logMessages;
+    }
 
+    private static void findProblemsWithQuestion(final IsaacDndQuestion question, final List<String> logMessages,
+                                                 final List<String> userMessages) {
         if (question.getItems() == null || question.getItems().isEmpty()) {
-            problems.add(String.format("Question '%s': %s", question.getId(), FEEDBACK_QUESTION_MISSING_ITEMS));
+            logMessages.add(format("DnD question (%s) does not have any items", question.getId()));
+            userMessages.add("This question is missing items.");
         }
 
         if (question.getChoices() == null || question.getChoices().isEmpty()) {
-            problems.add(String.format("Question '%s': %s", question.getId(), FEEDBACK_NO_ANSWERS));
-            return problems;
+            logMessages.add(format("DnD question (%s) does not have any choices", question.getId()));
+            userMessages.add(FEEDBACK_NO_ANSWERS);
+            return;
         }
 
-        question.getChoices().stream()
-            .filter(c -> !DndChoice.class.equals(c.getClass()))
-            .forEach(c -> problems.add(String.format("Question '%s', Choice '%s': %s", question.getId(), c.getId(), FEEDBACK_QUESTION_INVALID_ANS)));
+        question.getChoices().stream().filter(c -> !DndChoice.class.equals(c.getClass())).forEach(c -> {
+            logMessages.add(format("DnD question (%s) contains a choice (%s) that is not a DnD choice", question.getId(), c.getId()));
+            userMessages.add("This question contains at least one invalid answer.");
+        });
 
         if (question.getChoices().stream().noneMatch(Choice::isCorrect)) {
-            problems.add(String.format("Question '%s': %s", question.getId(), FEEDBACK_NO_CORRECT_ANSWERS));
+            logMessages.add(format("DnD question (%s) does not have any correct choices", question.getId()));
+            userMessages.add(FEEDBACK_NO_CORRECT_ANSWERS);
         }
 
         question.getChoices().stream().filter(DndChoice.class::isInstance).map(DndChoice.class::cast)
-            .forEach(c -> problems.addAll(getProblemsWithChoice(question, c)));
-
-        return problems;
+            .forEach(c -> findProblemsWithChoice(question, c, "The question is invalid, because it has ", logMessages, userMessages));
     }
 
-    private static List<String> getProblemsWithChoice(final IsaacDndQuestion question, final DndChoice choice) {
-        List<String> problems = new ArrayList<>();
+    private static void findProblemsWithChoice(final IsaacDndQuestion question, final DndChoice choice, final String userPrefix,
+                                               final List<String> logMessages, final List<String> userMessages) {
+        String logPrefix = format("DnD question (%s) contains a choice (%s) with ", question.getId(), choice.getId());
 
         if (choice.getItems() == null || choice.getItems().isEmpty()) {
-            problems.add(String.format("DnD question (%s) contains a choice (%s) with no items", question.getId(), choice.getId()));
-            return problems;
+            logMessages.add(logPrefix + "no items");
+            userMessages.add(userPrefix + "an empty answer.");
+            return;
         }
         if (choice.getItems().stream().anyMatch(i -> i.getClass() != DndItem.class)) {
-            problems.add(String.format("DnD question (%s) contains a choice (%s) with an invalid item", question.getId(), choice.getId()));
+            logMessages.add(logPrefix + "an invalid item");
+            userMessages.add(userPrefix + "an invalid answer.");
         }
         if (choice.getItems().stream().anyMatch(i -> i.getId() == null || i.getDropZoneId() == null
                 || i.getId().isBlank() || i.getDropZoneId().isBlank())) {
-            problems.add(String.format("DnD question (%s) contains a choice (%s) with an item with an empty id or dropzone id", question.getId(), choice.getId()));
+            logMessages.add(logPrefix + "an item with an empty id or dropzone id");
+            userMessages.add(userPrefix + "an answer in an unrecognised format.");
         }
         if (question.getItems() != null && choice.getItems().stream().anyMatch(i -> !question.getItems().contains(i))) {
-            problems.add(String.format("DnD question (%s) contains a choice (%s) with an item that is not in the question's items", question.getId(), choice.getId()));
+            logMessages.add(logPrefix + "an item that is not in the question's items");
+            userMessages.add(userPrefix + "an answer with unrecognised items.");
         }
         Optional<Integer> correctNumberOfGaps = question.getChoices().stream().filter(Choice::isCorrect).findFirst().map(c -> ((DndChoice) c).getItems().size());
         if (correctNumberOfGaps.isPresent() && choice.getItems().size() > correctNumberOfGaps.get()) {
-            problems.add(String.format("DnD question (%s) contains a choice (%s) with more items than there are gaps", question.getId(), choice.getId()));
+            logMessages.add(logPrefix + "more items than there are gaps");
+            userMessages.add(userPrefix + "an answer with more items than we have gaps.");
         }
         List<String> dropZoneIds = choice.getItems().stream().map(DndItem::getDropZoneId).toList();
         if (dropZoneIds.size() != new HashSet<>(dropZoneIds).size()) {
-            problems.add(String.format("DnD question (%s) contains a choice (%s) with duplicate dropzone IDs", question.getId(), choice.getId()));
+            logMessages.add(logPrefix + "duplicate dropzone IDs");
+            userMessages.add(userPrefix + "an answer with duplicate drop zones.");
         }
-        return problems;
     }
 }

@@ -1179,32 +1179,30 @@ public class ContentIndexer {
         }
 
         if (content instanceof IsaacDndQuestion q) {
-            List<String> validatorProblems = IsaacDndValidator.getProblemsWithQuestion(q);
-            validatorProblems.forEach(problem -> this.registerContentProblem(content,
-                "Drag-and-drop Question: " + content.getId() + ". " + problem, indexProblemCache));
+            IsaacDndValidator.getProblemsWithQuestion(q).forEach(problem -> this.registerContentProblem(content, problem, indexProblemCache));
 
             List<String> dropZones = ContentValidatorUtils.DropZones.getFromQuestion(q);
             boolean hasDropZones = !dropZones.isEmpty();
 
             if (!hasDropZones) {
-                this.registerContentProblem(content, "Drag-and-drop Question: " + content.getId() + ". "
-                                + "This question doesn't have any drop zones.", indexProblemCache);
+                this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
+                        + " doesn't have any drop zones.", indexProblemCache);
             }
 
             if (dropZones.size() != new HashSet<>(dropZones).size()) {
-                this.registerContentProblem(content, "Drag-and-drop Question: " + content.getId() + ". "
-                                + "This question contains duplicate drop zones.", indexProblemCache);
+                this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
+                        + " contains duplicate drop zones.", indexProblemCache);
             }
 
             if (q.getChoices() != null && hasDropZones) {
                 if (q.getChoices().stream().anyMatch(c -> c.isCorrect() && dropZones.size() != ((DndChoice) c).getItems().size())) {
-                    this.registerContentProblem(content, "Drag-and-drop Question: " + content.getId()
-                            + ". This question contains a correct answer that doesn't use all drop zones.", indexProblemCache);
+                    this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
+                            + " contains a correct answer that doesn't use all drop zones.", indexProblemCache);
                 }
 
                 if (q.getChoices().stream().anyMatch(c -> ((DndChoice) c).getItems().stream().anyMatch(i -> !dropZones.contains(i.getDropZoneId())))) {
-                    this.registerContentProblem(content, "Drag-and-drop Question: " + content.getId()
-                            + ". This question contains an answer with unrecognised drop zones.", indexProblemCache);
+                    this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
+                            + " contains an answer with unrecognised drop zones.", indexProblemCache);
                 }
             }
         }
