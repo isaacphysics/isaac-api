@@ -172,7 +172,7 @@ public class IsaacDndValidator implements IValidator {
             return;
         }
 
-        question.getChoices().stream().filter(c -> !DndChoice.class.equals(c.getClass())).forEach(c -> {
+        question.getChoices().stream().filter(c -> !(c instanceof DndChoice)).forEach(c -> {
             logMessages.add(format("DnD question (%s) contains a choice (%s) that is not a DnD choice", question.getId(), c.getId()));
             userMessages.add("This question contains at least one invalid answer.");
         });
@@ -183,7 +183,7 @@ public class IsaacDndValidator implements IValidator {
         }
 
         Optional<Integer> numberOfGaps = getNumberOfGaps(question);
-        question.getChoices().stream().filter(DndChoice.class::isInstance).map(DndChoice.class::cast)
+        question.getChoices().stream().filter(c -> c instanceof DndChoice).map(DndChoice.class::cast)
             .forEach(c -> findProblemsWithChoice(question, c, numberOfGaps, false, logMessages, userMessages));
     }
 
