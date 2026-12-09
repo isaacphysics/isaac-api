@@ -1186,7 +1186,7 @@ public class ContentIndexer {
 
             if (dropZones.isEmpty()) {
                 this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
-                        + " doesn't have any drop zones.", indexProblemCache);
+                        + " does not have any drop zones.", indexProblemCache);
             }
 
             if (dropZones.size() != new HashSet<>(dropZones).size()) {
@@ -1204,7 +1204,7 @@ public class ContentIndexer {
                 if (choicesWithItems.stream().anyMatch(c -> c.isCorrect()
                         && !c.getItems().stream().map(DndItem::getDropZoneId).collect(Collectors.toSet()).containsAll(dropZones))) {
                     this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
-                            + " contains a correct answer that doesn't use all drop zones.", indexProblemCache);
+                            + " contains a correct answer that does not use all drop zones.", indexProblemCache);
                 }
 
                 if (choicesWithItems.stream().anyMatch(c -> c.getItems().stream().anyMatch(i -> !dropZones.contains(i.getDropZoneId())))) {
