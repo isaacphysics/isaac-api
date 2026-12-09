@@ -164,7 +164,7 @@ public class IsaacDndValidatorTest {
                                 correctChoice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2")))
                         .setAnswer(choice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2")))
                         .expectCorrect(false)
-                        .expectProblems("The question is invalid, because it has an answer with more items than we have gaps.")
+                        .expectProblems("The question is invalid, because it has an answer with more items than there are gaps.")
                         .expectNoDropZones()
         ).map(Arguments::of);
     }
@@ -240,43 +240,43 @@ public class IsaacDndValidatorTest {
         return Stream.of(
                 new AnswerValidationTestCase().setTitle("itemsNull")
                         .setAnswer(choice())
-                        .expectProblems("You provided an empty answer."),
+                        .expectProblems("You did not provide an answer."),
 
                 new AnswerValidationTestCase().setTitle("itemsEmpty")
                         .setAnswer(new DndChoice())
-                        .expectProblems("You provided an empty answer."),
+                        .expectProblems("You did not provide an answer."),
 
                 new AnswerValidationTestCase().setTitle("itemsNotEnough")
                         .setChildren(List.of(new Content("[drop-zone:leg_1] [drop-zone:leg_2]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2")))
                         .setAnswer(choice(item(item_3cm, "leg_1")))
-                        .expectExplanation("You did not provide a valid answer; it does not contain an item for each gap.")
+                        .expectExplanation("You did not provide a complete answer.")
                         .expectDropZonesCorrect(f -> f.setLeg1(true)),
 
                 new AnswerValidationTestCase().setTitle("itemsTooMany")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1")))
                         .setAnswer(choice(item(item_3cm, "leg_1"), item(item_4cm, "leg_1")))
-                        .expectProblems("You provided an answer with more items than we have gaps.",
+                        .expectProblems("You provided an answer with more items than there are gaps.",
                                 "You provided an answer with duplicate drop zones."),
 
                 new AnswerValidationTestCase().setTitle("itemNotOnQuestion")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1")))
                         .setAnswer(choice(item(new Item("bad_id", "some_value"), "leg_1")))
-                        .expectProblems("You provided an answer with unrecognised items."),
+                        .expectProblems("Your answer contained unrecognised items."),
 
                 new AnswerValidationTestCase().setTitle("itemMissingId")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1")))
                         .setAnswer(choice(item(new Item(null, null), "leg_1")))
-                        .expectProblems("You provided an answer in an unrecognised format."),
+                        .expectProblems("Your answer is not in a recognised format."),
 
                 new AnswerValidationTestCase().setTitle("itemMissingDropZoneId")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1")))
                         .setAnswer(choice(item(item_3cm, null)))
-                        .expectProblems("You provided an answer in an unrecognised format."),
+                        .expectProblems("Your answer is not in a recognised format."),
 
                 new AnswerValidationTestCase().setTitle("itemsNotEnough_providesSpecificExplanationFirst")
                         .setQuestion(correctChoice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2"), item(item_5cm, "hypothenuse")),
@@ -327,10 +327,10 @@ public class IsaacDndValidatorTest {
                         .setQuestion(correctChoice(new DndItem("item_id", "value", ""))),
                 new QuestionValidationTestCase().setTitle("itemsNull")
                         .tapQuestion(q -> q.setItems(null))
-                        .expectProblems("This question is missing items."),
+                        .expectProblems("This question does not have any items to choose from."),
                 new QuestionValidationTestCase().setTitle("itemsEmpty")
                         .tapQuestion(q -> q.setItems(List.of()))
-                        .expectProblems("This question is missing items.",
+                        .expectProblems("This question does not have any items to choose from.",
                                 "The question is invalid, because it has an answer with unrecognised items."),
                 new QuestionValidationTestCase().setTitle("answerInvalidItemReference")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))

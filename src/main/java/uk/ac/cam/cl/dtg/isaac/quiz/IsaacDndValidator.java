@@ -36,13 +36,16 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static java.lang.String.format;
+import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_INCOMPLETE_ANSWER;
 import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_NO_ANSWERS;
+import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_NO_ANSWER_PROVIDED;
+import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_NO_CHOICES;
 import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_NO_CORRECT_ANSWERS;
+import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_UNRECOGNISED_FORMAT;
+import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_UNRECOGNISED_ITEMS;
 
 /** Validator that only provides functionality to validate Drag and drop questions. */
 public class IsaacDndValidator implements IValidator {
-    public static final String FEEDBACK_ANSWER_NOT_ENOUGH = "You did not provide a valid answer; it does not contain "
-                                                          + "an item for each gap.";
 
     private static final Logger log = LoggerFactory.getLogger(IsaacDndValidator.class);
 
@@ -78,7 +81,7 @@ public class IsaacDndValidator implements IValidator {
             List<DndItem> submittedItems = answer.getItems();
 
             if (submittedItems.size() < expectedItems.size()) {
-                feedback = new Content(FEEDBACK_ANSWER_NOT_ENOUGH);
+                feedback = new Content(FEEDBACK_INCOMPLETE_ANSWER);
             }
 
             // ...decide if the provided answer matched it
@@ -139,7 +142,7 @@ public class IsaacDndValidator implements IValidator {
             return userMessages.stream().distinct().toList();
         }
 
-        findProblemsWithChoice((IsaacDndQuestion) question, (DndChoice) choice, "You provided ", new ArrayList<>(), userMessages);
+        findProblemsWithChoice((IsaacDndQuestion) question, (DndChoice) choice, true, new ArrayList<>(), userMessages);
         return userMessages.stream().distinct().toList();
     }
 
@@ -159,7 +162,7 @@ public class IsaacDndValidator implements IValidator {
                                                  final List<String> userMessages) {
         if (question.getItems() == null || question.getItems().isEmpty()) {
             logMessages.add(format("DnD question (%s) does not have any items", question.getId()));
-            userMessages.add("This question is missing items.");
+            userMessages.add(FEEDBACK_NO_CHOICES);
         }
 
         if (question.getChoices() == null || question.getChoices().isEmpty()) {
@@ -179,35 +182,35 @@ public class IsaacDndValidator implements IValidator {
         }
 
         question.getChoices().stream().filter(DndChoice.class::isInstance).map(DndChoice.class::cast)
-            .forEach(c -> findProblemsWithChoice(question, c, "The question is invalid, because it has ", logMessages, userMessages));
+            .forEach(c -> findProblemsWithChoice(question, c, false, logMessages, userMessages));
     }
 
-    private static void findProblemsWithChoice(final IsaacDndQuestion question, final DndChoice choice, final String userPrefix,
+    private static void findProblemsWithChoice(final IsaacDndQuestion question, final DndChoice choice, final boolean isUserAnswer,
                                                final List<String> logMessages, final List<String> userMessages) {
         String logPrefix = format("DnD question (%s) contains a choice (%s) with ", question.getId(), choice.getId());
 
         if (choice.getItems() == null || choice.getItems().isEmpty()) {
             logMessages.add(logPrefix + "no items");
-            userMessages.add(userPrefix + "an empty answer.");
+            userMessages.add(isUserAnswer ? FEEDBACK_NO_ANSWER_PROVIDED : "The question is invalid, because it has an empty answer.");
             return;
         }
         if (choice.getItems().stream().anyMatch(Objects::isNull)) {
             logMessages.add(logPrefix + "a missing item");
-            userMessages.add(userPrefix + "an invalid answer.");
+            userMessages.add(isUserAnswer ? "You provided an invalid answer." : "The question is invalid, because it has an invalid answer.");
             return; // Return early, the remaining checks can't handle missing items
         }
         if (choice.getItems().stream().anyMatch(i -> i.getClass() != DndItem.class)) {
             logMessages.add(logPrefix + "an invalid item");
-            userMessages.add(userPrefix + "an invalid answer.");
+            userMessages.add(isUserAnswer ? "You provided an invalid answer." : "The question is invalid, because it has an invalid answer.");
         }
         if (choice.getItems().stream().anyMatch(i -> i.getId() == null || i.getDropZoneId() == null
                 || i.getId().isBlank() || i.getDropZoneId().isBlank())) {
             logMessages.add(logPrefix + "an item with an empty id or dropzone id");
-            userMessages.add(userPrefix + "an answer in an unrecognised format.");
+            userMessages.add(isUserAnswer ? FEEDBACK_UNRECOGNISED_FORMAT : "The question is invalid, because it has an answer in an unrecognised format.");
         }
         if (question.getItems() != null && choice.getItems().stream().anyMatch(i -> !question.getItems().contains(i))) {
             logMessages.add(logPrefix + "an item that is not in the question's items");
-            userMessages.add(userPrefix + "an answer with unrecognised items.");
+            userMessages.add(isUserAnswer ? FEEDBACK_UNRECOGNISED_ITEMS : "The question is invalid, because it has an answer with unrecognised items.");
         }
         Optional<Integer> correctNumberOfGaps = question.getChoices().stream()
             .filter(c -> c instanceof DndChoice dndChoice && dndChoice.isCorrect() && dndChoice.getItems() != null)
@@ -215,12 +218,12 @@ public class IsaacDndValidator implements IValidator {
             .map(c -> ((DndChoice) c).getItems().size());
         if (correctNumberOfGaps.isPresent() && choice.getItems().size() > correctNumberOfGaps.get()) {
             logMessages.add(logPrefix + "more items than there are gaps");
-            userMessages.add(userPrefix + "an answer with more items than we have gaps.");
+            userMessages.add(isUserAnswer ? "You provided an answer with more items than there are gaps." : "The question is invalid, because it has an answer with more items than there are gaps.");
         }
         List<String> dropZoneIds = choice.getItems().stream().map(DndItem::getDropZoneId).toList();
         if (dropZoneIds.size() != new HashSet<>(dropZoneIds).size()) {
             logMessages.add(logPrefix + "duplicate dropzone IDs");
-            userMessages.add(userPrefix + "an answer with duplicate drop zones.");
+            userMessages.add(isUserAnswer ? "You provided an answer with duplicate drop zones." : "The question is invalid, because it has an answer with duplicate drop zones.");
         }
     }
 }
