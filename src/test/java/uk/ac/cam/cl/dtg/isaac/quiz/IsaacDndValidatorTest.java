@@ -15,14 +15,9 @@
  */
 package uk.ac.cam.cl.dtg.isaac.quiz;
 
-import org.apache.logging.log4j.Level;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.core.Logger;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import uk.ac.cam.cl.dtg.isaac.api.Constants;
-import uk.ac.cam.cl.dtg.isaac.api.TestAppender;
 import uk.ac.cam.cl.dtg.isaac.dos.DndValidationResponse;
 import uk.ac.cam.cl.dtg.isaac.dos.IsaacDndQuestion;
 import uk.ac.cam.cl.dtg.isaac.dos.content.Choice;
@@ -39,13 +34,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static java.lang.String.format;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -171,7 +164,7 @@ public class IsaacDndValidatorTest {
                                 correctChoice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2")))
                         .setAnswer(choice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2")))
                         .expectCorrect(false)
-                        .expectExplanation("The question is invalid, because it has an answer with more items than we have gaps.")
+                        .expectExplanation("The question is invalid, because it has an answer with more items than there are gaps.")
                         .expectNoDropZones()
         ).map(Arguments::of);
     }
@@ -247,42 +240,43 @@ public class IsaacDndValidatorTest {
         return Stream.of(
                 new AnswerValidationTestCase().setTitle("itemsNull")
                         .setAnswer(choice())
-                        .expectExplanation("You provided an empty answer."),
+                        .expectExplanation("You did not provide an answer."),
 
                 new AnswerValidationTestCase().setTitle("itemsEmpty")
                         .setAnswer(new DndChoice())
-                        .expectExplanation("You provided an empty answer."),
+                        .expectExplanation("You did not provide an answer."),
 
                 new AnswerValidationTestCase().setTitle("itemsNotEnough")
                         .setChildren(List.of(new Content("[drop-zone:leg_1] [drop-zone:leg_2]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2")))
                         .setAnswer(choice(item(item_3cm, "leg_1")))
-                        .expectExplanation(IsaacDndValidator.FEEDBACK_ANSWER_NOT_ENOUGH)
+                        .expectExplanation("You did not provide a complete answer.")
                         .expectDropZonesCorrect(f -> f.setLeg1(true)),
 
                 new AnswerValidationTestCase().setTitle("itemsTooMany")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1")))
                         .setAnswer(choice(item(item_3cm, "leg_1"), item(item_4cm, "leg_1")))
-                        .expectExplanation("You provided an answer with more items than we have gaps."),
+                        .expectExplanation("You provided an answer with more items than there are gaps.\n"
+                                + "You provided an answer with duplicate drop zones."),
 
                 new AnswerValidationTestCase().setTitle("itemNotOnQuestion")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1")))
                         .setAnswer(choice(item(new Item("bad_id", "some_value"), "leg_1")))
-                        .expectExplanation("You provided an answer with unrecognised items."),
+                        .expectExplanation("Your answer contained unrecognised items."),
 
                 new AnswerValidationTestCase().setTitle("itemMissingId")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1")))
                         .setAnswer(choice(item(new Item(null, null), "leg_1")))
-                        .expectExplanation("You provided an answer in an unrecognised format."),
+                        .expectExplanation("Your answer is not in a recognised format."),
 
                 new AnswerValidationTestCase().setTitle("itemMissingDropZoneId")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1")))
                         .setAnswer(choice(item(item_3cm, null)))
-                        .expectExplanation("You provided an answer in an unrecognised format."),
+                        .expectExplanation("Your answer is not in a recognised format."),
 
                 new AnswerValidationTestCase().setTitle("itemsNotEnough_providesSpecificExplanationFirst")
                         .setQuestion(correctChoice(item(item_3cm, "leg_1"), item(item_4cm, "leg_2"), item(item_5cm, "hypothenuse")),
@@ -294,11 +288,12 @@ public class IsaacDndValidatorTest {
 
     private static Stream<Arguments> questionValidationTestCases() {
         Supplier<QuestionValidationTestCase> itemUnrecognisedFormatCase = () -> new QuestionValidationTestCase()
-                .expectExplLog("The question is invalid, because it has an answer in an unrecognised format.");
+                .expectExplanation("The question is invalid, because it has an answer in an unrecognised format.\n"
+                        + "The question is invalid, because it has an answer with unrecognised items.");
         Supplier<QuestionValidationTestCase> noAnswersTestCase = () -> new QuestionValidationTestCase()
-                .expectExplLog(IsaacDndValidator.FEEDBACK_QUESTION_NO_ANSWERS);
+                .expectExplanation("This question does not have any answers.");
         Supplier<QuestionValidationTestCase> noCorrectAnswersTestCase = () -> new QuestionValidationTestCase()
-                .expectExplLog(Constants.FEEDBACK_NO_CORRECT_ANSWERS);
+                .expectExplanation("This question does not have any correct answers.");
 
         return Stream.of(
                 noAnswersTestCase.get().setTitle("answersEmpty")
@@ -311,16 +306,17 @@ public class IsaacDndValidatorTest {
                         .setQuestion(choice(item(item_3cm, "leg_1"))),
                 new QuestionValidationTestCase().setTitle("answerWrongType")
                         .setQuestion(q -> q.setChoices(List.of(parsonsChoice())))
-                        .expectExplLog(IsaacDndValidator.FEEDBACK_QUESTION_INVALID_ANS),
+                        .expectExplanation("This question contains at least one invalid answer."),
                 new QuestionValidationTestCase().setTitle("answerItemsEmpty")
                         .setQuestion(correctChoice())
-                        .expectExplLog("The question is invalid, because it has an empty answer."),
+                        .expectExplanation("The question is invalid, because it has an empty answer."),
                 new QuestionValidationTestCase().setTitle("answerItemsNull")
                         .setQuestion(q -> q.setChoices(Stream.of(new DndChoice()).peek(c -> c.setCorrect(true)).collect(Collectors.toList())))
-                        .expectExplLog("The question is invalid, because it has an empty answer."),
+                        .expectExplanation("The question is invalid, because it has an empty answer."),
                 new QuestionValidationTestCase().setTitle("answerItemNonDnd")
                         .setQuestion(correctChoice(new DndItemEx("id", "value", "dropZoneId")))
-                        .expectExplLog("The question is invalid, because it has an invalid answer."),
+                        .expectExplanation("The question is invalid, because it has an invalid answer.\n"
+                                + "The question is invalid, because it has an answer with unrecognised items."),
                 itemUnrecognisedFormatCase.get().setTitle("answerItemMissingItemId")
                         .setQuestion(correctChoice(new DndItem(null, "value", "dropZoneId"))),
                 itemUnrecognisedFormatCase.get().setTitle("answerItemEmptyItemId")
@@ -331,18 +327,19 @@ public class IsaacDndValidatorTest {
                         .setQuestion(correctChoice(new DndItem("item_id", "value", ""))),
                 new QuestionValidationTestCase().setTitle("itemsNull")
                         .tapQuestion(q -> q.setItems(null))
-                        .expectExplLog(IsaacDndValidator.FEEDBACK_QUESTION_MISSING_ITEMS),
+                        .expectExplanation("This question does not have any items to choose from."),
                 new QuestionValidationTestCase().setTitle("itemsEmpty")
                         .tapQuestion(q -> q.setItems(List.of()))
-                        .expectExplLog(IsaacDndValidator.FEEDBACK_QUESTION_MISSING_ITEMS),
+                        .expectExplanation("This question does not have any items to choose from.\n"
+                                + "The question is invalid, because it has an answer with unrecognised items."),
                 new QuestionValidationTestCase().setTitle("answerInvalidItemReference")
                         .setChildren(List.of(new Content("[drop-zone:leg_1]")))
                         .setQuestion(correctChoice(new DndItem("invalid_id", "some_value", "leg_1")))
-                        .expectExplLog("The question is invalid, because it has an answer with unrecognised items."),
+                        .expectExplanation("The question is invalid, because it has an answer with unrecognised items."),
                 new QuestionValidationTestCase().setTitle("answerDuplicateDropZones")
                         .setChildren(List.of(new Content("[drop-zone:leg_1] [drop-zone:leg_2]")))
                         .setQuestion(correctChoice(item(item_3cm, "leg_1"), item(item_3cm, "leg_1")))
-                        .expectExplLog("The question is invalid, because it has an answer with duplicate drop zones.")
+                        .expectExplanation("The question is invalid, because it has an answer with duplicate drop zones.")
         ).map(Arguments::of);
     }
 
@@ -395,29 +392,11 @@ public class IsaacDndValidatorTest {
         assertFalse(response.isCorrect());
         assertEquals(testCase.feedback.getValue(), response.getExplanation().getValue());
         assertEquals(testCase.dropZonesCorrect, response.getDropZonesCorrect());
-
-        TestAppender appender = testValidateWithLogs(testCase.question, testCase.answer);
-        appender.assertLevel(Level.ERROR);
-        appender.assertMessage(testCase.loggedMessage);
     }
 
 
     private static DndValidationResponse testValidate(final IsaacDndQuestion question, final Choice choice) {
         return new IsaacDndValidator().validateQuestionResponse(question, choice);
-    }
-
-    private static TestAppender testValidateWithLogs(final IsaacDndQuestion question, final Choice choice) {
-        TestAppender appender = new TestAppender();
-        Logger logger = (Logger) LogManager.getLogger(IsaacDndValidator.class);
-        logger.addAppender(appender);
-        logger.setLevel(Level.WARN);
-
-        try {
-            testValidate(question, choice);
-            return appender;
-        } finally {
-            logger.removeAppender(appender);
-        }
     }
 
     public static DndChoice choice(final DndItem... list) {
@@ -514,9 +493,7 @@ public class IsaacDndValidatorTest {
         public Content feedback = null;
         public Map<String, Boolean> dropZonesCorrect;
         public List<String> dropZones;
-        public String loggedMessage;
         public boolean correct = false;
-        private Function<IsaacDndQuestion, String> logMessageOp;
         private final List<Consumer<IsaacDndQuestion>> questionOps = new ArrayList<>();
 
         public T setTitle(final String title) {
@@ -565,42 +542,6 @@ public class IsaacDndValidatorTest {
             this.feedback = null;
             return self();
         }
-        
-        public T expectExplLog(final String feedback) {
-            this.feedback = new Content(feedback);
-            this.logMessageOp = q -> {
-                String id = q.getId();
-                Object[] idFile = { id, q.getCanonicalSourceFile()};
-                switch (feedback) {
-                    case "The question is invalid, because it has an answer with duplicate drop zones.":
-                        return format("Question contains duplicate drop zones. %s src %s", idFile);
-                    case "The question is invalid, because it has an answer with unrecognised drop zones.":
-                        return format("Question contains invalid drop zone ref. %s src %s", idFile);
-                    case "The question is invalid, because it has an answer with unrecognised items.":
-                        return format("Question contains invalid item ref. %s src %s", idFile);
-                    case "The question is invalid, because it has an invalid answer.":
-                        return format(
-                            "Expected list of DndItems, but something else found in choice for question id (%s)!", id);
-                    case "The question is invalid, because it has an answer with more items than we have gaps.":
-                        return format("Question has answer with more items than we have gaps. %s src %s", idFile);
-                    case IsaacDndValidator.FEEDBACK_QUESTION_INVALID_ANS:
-                        return format("Expected DndItem in question (%s), instead found class uk.ac.cam.cl.dtg."
-                                + "isaac.dos.content.ParsonsChoice!", id);
-                    case "The question is invalid, because it has an answer in an unrecognised format.":
-                        return format("Found item with missing id or drop zone id in answer for question id (%s)!", id);
-                    case IsaacDndValidator.FEEDBACK_QUESTION_NO_ANSWERS:
-                        return format("Question does not have any answers. %s src: %s", idFile);
-                    case Constants.FEEDBACK_NO_CORRECT_ANSWERS:
-                        return format("Question does not have any correct answers. %s src: %s", idFile);
-                    case "The question is invalid, because it has an empty answer.":
-                        return format("Expected list of DndItems, but none found in choice for question id (%s)!", id);
-                    case IsaacDndValidator.FEEDBACK_QUESTION_MISSING_ITEMS:
-                        return format("Expected items in question (%s), but didn't find any!", id);
-                    default: return "CAN'T FIND LOG MESSAGE FOR FEEDBACK";
-                }
-            };
-            return self();
-        }
 
         public T expectDropZonesCorrect(final UnaryOperator<DropZonesCorrectFactory> op) {
             this.dropZonesCorrect = op.apply(new DropZonesCorrectFactory()).build();
@@ -620,9 +561,6 @@ public class IsaacDndValidatorTest {
         @SuppressWarnings("unchecked")
         private T self() {
             this.questionOps.forEach(op -> op.accept(this.question));
-            if (this.logMessageOp != null) {
-                this.loggedMessage = logMessageOp.apply(this.question);
-            }
             return (T) this;
         }
     }

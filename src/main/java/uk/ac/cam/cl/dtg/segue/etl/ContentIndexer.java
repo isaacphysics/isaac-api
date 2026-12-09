@@ -27,6 +27,7 @@ import uk.ac.cam.cl.dtg.isaac.dos.content.ContentBase;
 import uk.ac.cam.cl.dtg.isaac.dos.content.CoordinateChoice;
 import uk.ac.cam.cl.dtg.isaac.dos.content.CoordinateItem;
 import uk.ac.cam.cl.dtg.isaac.dos.content.DndChoice;
+import uk.ac.cam.cl.dtg.isaac.dos.content.DndItem;
 import uk.ac.cam.cl.dtg.isaac.dos.content.EmailTemplate;
 import uk.ac.cam.cl.dtg.isaac.dos.content.Formula;
 import uk.ac.cam.cl.dtg.isaac.dos.content.InlineRegion;
@@ -86,13 +87,6 @@ public class ContentIndexer {
     private static final int NANOSECONDS_IN_A_MILLISECOND = 1000000;
 
     private static final Pattern BAD_FILENAME_CHARACTERS = Pattern.compile("[^a-zA-Z0-9-_./]");
-
-    public static final String FEEDBACK_QUESTION_NO_DZ = "This question doesn't have any drop zones.";
-    public static final String FEEDBACK_QUESTION_DUP_DZ = "This question contains duplicate drop zones.";
-    public static final String FEEDBACK_QUESTION_UNUSED_DZ = "This question contains a correct answer that doesn't use "
-            + "all drop zones.";
-    public static final String FEEDBACK_QUESTION_UNRECOGNISED_DZ = "This question contains an answer with unrecognised "
-            + "drop zones.";
 
     @Inject
     public ContentIndexer(GitDb database, ElasticSearchIndexer es, ContentSubclassMapper mapper) {
@@ -1188,28 +1182,37 @@ public class ContentIndexer {
         }
 
         if (content instanceof IsaacDndQuestion q) {
-            IsaacDndValidator.DndProblem res = IsaacDndValidator.getProblemsWithQuestion(q);
-            if (res == null) {
-                List<String> dropZones = ContentValidatorUtils.DropZones.getFromQuestion(q);
-                if (dropZones.isEmpty()) {
-                    res = new IsaacDndValidator.DndProblem(FEEDBACK_QUESTION_NO_DZ, q);
-                } else if (dropZones.size() != new HashSet<>(dropZones).size()) {
-                    res = new IsaacDndValidator.DndProblem(FEEDBACK_QUESTION_DUP_DZ, q);
-                } else if (q.getChoices().stream().anyMatch(c ->
-                        c.isCorrect() && dropZones.size() != ((DndChoice) c).getItems().size())) {
-                    res = new IsaacDndValidator.DndProblem(FEEDBACK_QUESTION_UNUSED_DZ, q);
-                } else if (q.getChoices().stream().anyMatch(c ->
-                        ((DndChoice) c).getItems().stream().anyMatch(i -> !dropZones.contains(i.getDropZoneId())))) {
-                    res = new IsaacDndValidator.DndProblem(FEEDBACK_QUESTION_UNRECOGNISED_DZ, q);
-                }
+            IsaacDndValidator.getProblemsWithQuestion(q).forEach(problem -> this.registerContentProblem(content, problem, indexProblemCache));
+
+            List<String> dropZones = ContentValidatorUtils.DropZones.getFromQuestion(q);
+
+            if (dropZones.isEmpty()) {
+                this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
+                        + " does not have any drop zones.", indexProblemCache);
             }
-            if (res != null) {
-                var template = "Drag-and-drop Question: %s has a problem. %s";
-                this.registerContentProblem(
-                    content,
-                    String.format(template, content.getId(), res.message),
-                    indexProblemCache
-                );
+
+            if (dropZones.size() != new HashSet<>(dropZones).size()) {
+                this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
+                        + " contains duplicate drop zones.", indexProblemCache);
+            }
+
+            if (q.getChoices() != null && !dropZones.isEmpty()) {
+                List<DndChoice> choicesWithItems = q.getChoices().stream()
+                        .filter(c -> c instanceof DndChoice dndChoice && dndChoice.getItems() != null
+                                && dndChoice.getItems().stream().noneMatch(Objects::isNull))
+                        .map(DndChoice.class::cast)
+                        .toList();
+
+                if (choicesWithItems.stream().anyMatch(c -> c.isCorrect()
+                        && !c.getItems().stream().map(DndItem::getDropZoneId).collect(Collectors.toSet()).containsAll(dropZones))) {
+                    this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
+                            + " contains a correct answer that does not use all drop zones.", indexProblemCache);
+                }
+
+                if (choicesWithItems.stream().anyMatch(c -> c.getItems().stream().anyMatch(i -> !dropZones.contains(i.getDropZoneId())))) {
+                    this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
+                            + " contains an answer with unrecognised drop zones.", indexProblemCache);
+                }
             }
         }
 

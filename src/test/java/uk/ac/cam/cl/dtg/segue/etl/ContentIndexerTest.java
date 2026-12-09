@@ -55,7 +55,6 @@ import static org.easymock.EasyMock.reset;
 import static org.easymock.EasyMock.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static uk.ac.cam.cl.dtg.segue.etl.ContentIndexer.FEEDBACK_QUESTION_UNUSED_DZ;
 
 /**
  * Test class for the GitContentManager class.
@@ -393,8 +392,7 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-            String.format("Drag-and-drop Question: %s has a problem. This question doesn't have any drop zones.",
-                          dndQuestion.getId())));
+            "Drag-and-drop Question: " + dndQuestion.getId() + " does not have any drop zones."));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
@@ -417,8 +415,7 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-                String.format("Drag-and-drop Question: %s has a problem. This question contains duplicate drop zones.",
-                        dndQuestion.getId())));
+            "Drag-and-drop Question: " + dndQuestion.getId() + " contains duplicate drop zones."));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
@@ -441,8 +438,7 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-                String.format("Drag-and-drop Question: %s has a problem. %s",
-                        dndQuestion.getId(), FEEDBACK_QUESTION_UNUSED_DZ)));
+                "Drag-and-drop Question: " + dndQuestion.getId() + " contains a correct answer that does not use all drop zones."));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
@@ -465,8 +461,8 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-                String.format("Drag-and-drop Question: %s has a problem. This question contains an answer with "
-                        + "unrecognised drop zones.", dndQuestion.getId())));
+            "Drag-and-drop Question: " + dndQuestion.getId() + " contains a correct answer that does not use all drop zones.",
+            "Drag-and-drop Question: " + dndQuestion.getId() + " contains an answer with unrecognised drop zones."));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
@@ -491,8 +487,7 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-                String.format("Drag-and-drop Question: %s has a problem. The question is invalid, because it has an"
-                              + " answer with duplicate drop zones.", dndQuestion.getId())));
+                "Drag-and-drop Question: " + dndQuestion.getId() + " contains choice 1 with duplicate dropzone IDs"));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
