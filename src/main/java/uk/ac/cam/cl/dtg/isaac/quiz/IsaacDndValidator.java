@@ -142,7 +142,8 @@ public class IsaacDndValidator implements IValidator {
             return userMessages.stream().distinct().toList();
         }
 
-        findProblemsWithChoice((IsaacDndQuestion) question, (DndChoice) choice, true, new ArrayList<>(), userMessages);
+        findProblemsWithChoice((IsaacDndQuestion) question, (DndChoice) choice, getNumberOfGaps((IsaacDndQuestion) question),
+                true, new ArrayList<>(), userMessages);
         return userMessages.stream().distinct().toList();
     }
 
@@ -181,12 +182,20 @@ public class IsaacDndValidator implements IValidator {
             userMessages.add(FEEDBACK_NO_CORRECT_ANSWERS);
         }
 
+        Optional<Integer> numberOfGaps = getNumberOfGaps(question);
         question.getChoices().stream().filter(DndChoice.class::isInstance).map(DndChoice.class::cast)
-            .forEach(c -> findProblemsWithChoice(question, c, false, logMessages, userMessages));
+            .forEach(c -> findProblemsWithChoice(question, c, numberOfGaps, false, logMessages, userMessages));
     }
 
-    private static void findProblemsWithChoice(final IsaacDndQuestion question, final DndChoice choice, final boolean isUserAnswer,
-                                               final List<String> logMessages, final List<String> userMessages) {
+    private static Optional<Integer> getNumberOfGaps(final IsaacDndQuestion question) {
+        return question.getChoices().stream()
+            .filter(c -> c instanceof DndChoice dndChoice && dndChoice.isCorrect() && dndChoice.getItems() != null)
+            .findFirst()
+            .map(c -> ((DndChoice) c).getItems().size());
+    }
+
+    private static void findProblemsWithChoice(final IsaacDndQuestion question, final DndChoice choice, final Optional<Integer> numberOfGaps,
+                                               final boolean isUserAnswer, final List<String> logMessages, final List<String> userMessages) {
         String logPrefix = format("DnD question (%s) contains a choice (%s) with ", question.getId(), choice.getId());
 
         if (choice.getItems() == null || choice.getItems().isEmpty()) {
@@ -212,11 +221,7 @@ public class IsaacDndValidator implements IValidator {
             logMessages.add(logPrefix + "an item that is not in the question's items");
             userMessages.add(isUserAnswer ? FEEDBACK_UNRECOGNISED_ITEMS : "The question is invalid, because it has an answer with unrecognised items.");
         }
-        Optional<Integer> correctNumberOfGaps = question.getChoices().stream()
-            .filter(c -> c instanceof DndChoice dndChoice && dndChoice.isCorrect() && dndChoice.getItems() != null)
-            .findFirst()
-            .map(c -> ((DndChoice) c).getItems().size());
-        if (correctNumberOfGaps.isPresent() && choice.getItems().size() > correctNumberOfGaps.get()) {
+        if (numberOfGaps.isPresent() && choice.getItems().size() > numberOfGaps.get()) {
             logMessages.add(logPrefix + "more items than there are gaps");
             userMessages.add(isUserAnswer ? "You provided an answer with more items than there are gaps." : "The question is invalid, because it has an answer with more items than there are gaps.");
         }
