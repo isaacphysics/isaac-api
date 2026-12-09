@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static java.lang.String.format;
 import static uk.ac.cam.cl.dtg.isaac.api.Constants.FEEDBACK_INCOMPLETE_ANSWER;
@@ -162,29 +163,34 @@ public class IsaacDndValidator implements IValidator {
     private static void findProblemsWithQuestion(final IsaacDndQuestion question, final List<String> logMessages,
                                                  final List<String> userMessages) {
         if (question.getItems() == null || question.getItems().isEmpty()) {
-            logMessages.add(format("DnD question (%s) does not have any items", question.getId()));
+            logMessages.add(format("Drag-and-drop Question: %s does not have any items", question.getId()));
             userMessages.add(FEEDBACK_NO_CHOICES);
         }
 
         if (question.getChoices() == null || question.getChoices().isEmpty()) {
-            logMessages.add(format("DnD question (%s) does not have any choices", question.getId()));
+            logMessages.add(format("Drag-and-drop Question: %s does not have any choices", question.getId()));
             userMessages.add(FEEDBACK_NO_ANSWERS);
             return;
         }
 
         question.getChoices().stream().filter(c -> !(c instanceof DndChoice)).forEach(c -> {
-            logMessages.add(format("DnD question (%s) contains a choice (%s) that is not a DnD choice", question.getId(), c.getId()));
+            logMessages.add(format("Drag-and-drop Question: %s contains choice %d that is not a DnD choice", question.getId(), positionOf(question, c)));
             userMessages.add("This question contains at least one invalid answer.");
         });
 
         if (question.getChoices().stream().noneMatch(Choice::isCorrect)) {
-            logMessages.add(format("DnD question (%s) does not have any correct choices", question.getId()));
+            logMessages.add(format("Drag-and-drop Question: %s does not have any correct choices", question.getId()));
             userMessages.add(FEEDBACK_NO_CORRECT_ANSWERS);
         }
 
         Optional<Integer> numberOfGaps = getNumberOfGaps(question);
         question.getChoices().stream().filter(c -> c instanceof DndChoice).map(DndChoice.class::cast)
             .forEach(c -> findProblemsWithChoice(question, c, numberOfGaps, false, logMessages, userMessages));
+    }
+
+    private static int positionOf(final IsaacDndQuestion question, final Choice choice) {
+        return IntStream.range(0, question.getChoices().size()).filter(i -> question.getChoices().get(i) == choice)
+            .findFirst().orElse(-1) + 1;
     }
 
     private static Optional<Integer> getNumberOfGaps(final IsaacDndQuestion question) {
@@ -196,7 +202,7 @@ public class IsaacDndValidator implements IValidator {
 
     private static void findProblemsWithChoice(final IsaacDndQuestion question, final DndChoice choice, final Optional<Integer> numberOfGaps,
                                                final boolean isUserAnswer, final List<String> logMessages, final List<String> userMessages) {
-        String logPrefix = format("DnD question (%s) contains a choice (%s) with ", question.getId(), choice.getId());
+        String logPrefix = format("Drag-and-drop Question: %s contains choice %d with ", question.getId(), positionOf(question, choice));
 
         if (choice.getItems() == null || choice.getItems().isEmpty()) {
             logMessages.add(logPrefix + "no items");

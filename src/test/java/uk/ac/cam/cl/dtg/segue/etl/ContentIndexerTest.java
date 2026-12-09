@@ -487,7 +487,7 @@ public class ContentIndexerTest {
 
         // ASSERT
         Collection<List<String>> expected = List.of(List.of(
-                "DnD question (" + dndQuestion.getId() + ") contains a choice (null) with duplicate dropzone IDs"));
+                "Drag-and-drop Question: " + dndQuestion.getId() + " contains choice 1 with duplicate dropzone IDs"));
         assertEquals(expected, List.copyOf(problemCache.values()));
     }
 
