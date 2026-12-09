@@ -1183,9 +1183,8 @@ public class ContentIndexer {
             IsaacDndValidator.getProblemsWithQuestion(q).forEach(problem -> this.registerContentProblem(content, problem, indexProblemCache));
 
             List<String> dropZones = ContentValidatorUtils.DropZones.getFromQuestion(q);
-            boolean hasDropZones = !dropZones.isEmpty();
 
-            if (!hasDropZones) {
+            if (dropZones.isEmpty()) {
                 this.registerContentProblem(content, "Drag-and-drop Question: " + q.getId()
                         + " doesn't have any drop zones.", indexProblemCache);
             }
@@ -1195,7 +1194,7 @@ public class ContentIndexer {
                         + " contains duplicate drop zones.", indexProblemCache);
             }
 
-            if (q.getChoices() != null && hasDropZones) {
+            if (q.getChoices() != null && !dropZones.isEmpty()) {
                 List<DndChoice> choicesWithItems = q.getChoices().stream()
                         .filter(c -> c instanceof DndChoice dndChoice && dndChoice.getItems() != null
                                 && dndChoice.getItems().stream().noneMatch(Objects::isNull))
