@@ -305,6 +305,9 @@ WHERE event_details->>'newSchoolOther' IS NOT NULL;
 CREATE TABLE anonymous.schools_2024 AS
 SELECT * FROM public.schools_2024;
 
+CREATE TABLE anonymous.schools_2026 AS
+SELECT * FROM public.schools_2026;
+
 CREATE TABLE anonymous.schools_2024_english_state AS
     SELECT * FROM public.schools_2024_english_state;
 
