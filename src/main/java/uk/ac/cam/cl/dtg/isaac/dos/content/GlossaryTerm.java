@@ -34,13 +34,6 @@ public class GlossaryTerm extends Content {
     protected Set<String> stages;
 
     /**
-     * Default constructor, required for mappers.
-     */
-    public GlossaryTerm() {
-
-    }
-
-    /**
      * Gets the explanation.
      *
      * @return the explanation

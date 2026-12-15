@@ -33,13 +33,6 @@ public class ChoiceQuestion extends Question {
     protected Boolean randomiseChoices;
 
     /**
-     * Default constructors for auto mappers.
-     */
-    public ChoiceQuestion() {
-
-    }
-
-    /**
      * Gets the choices.
      * 
      * @return the choices

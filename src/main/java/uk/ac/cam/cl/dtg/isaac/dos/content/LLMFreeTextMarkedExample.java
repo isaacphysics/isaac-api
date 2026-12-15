@@ -7,9 +7,6 @@ public class LLMFreeTextMarkedExample {
     private Map<String, Integer> marks;
     private Integer marksAwarded;
 
-    public LLMFreeTextMarkedExample() {
-    }
-
     public String getAnswer() {
         return answer;
     }

@@ -15,9 +15,6 @@ public class LLMMarkingFunction extends LLMMarkingExpression {
     private FunctionName name;
     private List<LLMMarkingExpression> arguments;
 
-    public LLMMarkingFunction() {
-    }
-
     @Override
     public String getType() {
         return type;

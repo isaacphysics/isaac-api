@@ -15,9 +15,6 @@
  */
 package uk.ac.cam.cl.dtg.isaac.dto.content;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 /**
  * Interactive code snippet is a code snippet that can be run and edited
  *
@@ -29,18 +26,6 @@ public class InteractiveCodeSnippetDTO extends CodeSnippetDTO {
     protected String expectedResult;
     protected Boolean wrapCodeInMain;
     protected String dataUrl;
-
-    @JsonCreator
-    public InteractiveCodeSnippetDTO(@JsonProperty("language") String language, @JsonProperty("code") String code,
-                                     @JsonProperty("disableHighlighting") Boolean disableHighlighting, @JsonProperty("url") String url,
-                                     @JsonProperty("setupCode") String setupCode, @JsonProperty("testCode") String testCode,
-                                     @JsonProperty("expectedResult") String expectedResult, @JsonProperty("wrapCodeInMain") Boolean wrapCodeInMain) {
-        super(language, code, disableHighlighting, url);
-        this.setupCode = setupCode;
-        this.testCode = testCode;
-        this.expectedResult = expectedResult;
-        this.wrapCodeInMain = wrapCodeInMain;
-    }
 
     public String getSetupCode() {
         return setupCode;

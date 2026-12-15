@@ -8,9 +8,6 @@ public class LLMMarkingConstant extends LLMMarkingExpression {
     private String type;
     private Integer value;
 
-    public LLMMarkingConstant() {
-    }
-
     @Override
     public String getType() {
         return type;

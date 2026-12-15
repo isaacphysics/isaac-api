@@ -11,22 +11,6 @@ public class CoordinateItemDTO extends ItemDTO {
     private String y;
 
     /**
-     * Default constructor required for mapping.
-     */
-    public CoordinateItemDTO() {
-    }
-
-    /**
-     * @param x
-     * @param y
-     */
-    @Deprecated
-    public CoordinateItemDTO(final String x, final String y) {
-        this.x = x;
-        this.y = y;
-    }
-
-    /**
      * @return the x
      */
     @Deprecated
@@ -56,10 +40,6 @@ public class CoordinateItemDTO extends ItemDTO {
     @Deprecated
     public void setY(final String y) {
         this.y = y;
-    }
-
-    public CoordinateItemDTO(List<String> coordinates) {
-        this.coordinates = coordinates;
     }
 
     public List<String> getCoordinates() {

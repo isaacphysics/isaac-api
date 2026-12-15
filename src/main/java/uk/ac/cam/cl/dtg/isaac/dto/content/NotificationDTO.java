@@ -27,20 +27,6 @@ public class NotificationDTO extends ContentDTO {
     private Date expiry;
     
     /**
-     * @param value for the value field
-     */
-    public NotificationDTO(final String value) {
-        super(value);
-    }
-
-    /**
-     * 
-     */
-    public NotificationDTO() {
-
-    }
-
-    /**
      * Gets the externalReference.
      * 
      * @return the externalReference

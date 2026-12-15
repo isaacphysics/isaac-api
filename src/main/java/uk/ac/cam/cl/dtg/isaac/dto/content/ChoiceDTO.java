@@ -21,11 +21,4 @@ package uk.ac.cam.cl.dtg.isaac.dto.content;
  * 
  */
 public class ChoiceDTO extends ContentDTO {
-
-    /**
-     * Default Constructor required for mappers.
-     */
-    public ChoiceDTO() {
-
-    }
 }

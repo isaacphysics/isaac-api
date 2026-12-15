@@ -29,12 +29,6 @@ public class ItemChoice extends Choice {
     private Boolean allowSubsetMatch;
     private List<Item> items;
 
-    /**
-     * Default constructor required for mapping.
-     */
-    public ItemChoice() {
-    }
-
     public List<Item> getItems() {
         return items;
     }

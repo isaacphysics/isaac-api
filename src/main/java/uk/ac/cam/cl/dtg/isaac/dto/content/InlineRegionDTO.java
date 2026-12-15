@@ -12,8 +12,6 @@ public class InlineRegionDTO extends ContentDTO {
     private List<IsaacQuestionBaseDTO> inlineQuestions;
     private List<ContentBaseDTO> hints;
 
-    public InlineRegionDTO() {}
-
     public List<IsaacQuestionBaseDTO> getInlineQuestions() {
         return inlineQuestions;
     }

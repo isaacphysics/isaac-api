@@ -24,12 +24,6 @@ import java.util.List;
 public class DndChoiceDTO extends ChoiceDTO {
     private List<DndItemDTO> items;
 
-    /**
-     * Default constructor required for mapping.
-     */
-    public DndChoiceDTO() {
-    }
-
     public List<DndItemDTO> getItems() {
         return items;
     }

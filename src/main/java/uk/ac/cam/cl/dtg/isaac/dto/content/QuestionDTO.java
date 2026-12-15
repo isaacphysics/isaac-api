@@ -33,13 +33,6 @@ public class QuestionDTO extends ContentDTO {
     protected QuestionValidationResponseDTO bestAttempt;
 
     /**
-     * Default constructor for mappers.
-     */
-    public QuestionDTO() {
-
-    }
-
-    /**
      * Gets the answer, defaults to not return to the user.
      * This is Manually unignored when the answer is required to
      * be returned to the user e.g. quick questions
@@ -112,5 +105,4 @@ public class QuestionDTO extends ContentDTO {
      *            the passMark to set
      */
     public void setPassMark(Integer passMark) { this.passMark = passMark; }
-
 }

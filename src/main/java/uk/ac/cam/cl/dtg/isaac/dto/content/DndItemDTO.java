@@ -23,12 +23,6 @@ public class DndItemDTO extends ItemDTO {
 
     private String dropZoneId;
 
-    /**
-     * Default constructor required for mapping.
-     */
-    public DndItemDTO() {
-    }
-
     public String getDropZoneId() {
         return this.dropZoneId;
     }

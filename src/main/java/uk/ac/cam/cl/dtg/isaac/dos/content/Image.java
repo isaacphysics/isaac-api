@@ -27,13 +27,6 @@ public class Image extends Media {
     private String clickTarget;
 
     /**
-     * Default constructor required for mapping purposes.
-     */
-    public Image() {
-
-    }
-
-    /**
      * Gets the clickUrl.
      * 
      * @return the clickUrl

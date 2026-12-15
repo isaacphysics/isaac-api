@@ -5,10 +5,6 @@ import java.util.List;
 public class QuizSummaryDTO extends ContentSummaryDTO {
     private List<String> hiddenFromRoles;
 
-    public QuizSummaryDTO() {
-
-    }
-
     public List<String> getHiddenFromRoles() {
         return hiddenFromRoles;
     }

@@ -24,13 +24,6 @@ public class ImageDTO extends MediaDTO {
     private String clickTarget;
 
     /**
-     * Constructor for Mappers.
-     */
-    public ImageDTO() {
-
-    }
-
-    /**
      * Gets the clickUrl.
      * 
      * @return the clickUrl

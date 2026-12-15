@@ -15,11 +15,8 @@
  */
 package uk.ac.cam.cl.dtg.isaac.dto.content;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
-import jakarta.annotation.Nullable;
 import java.util.Set;
 
 /**
@@ -32,15 +29,6 @@ public class GlossaryTermDTO extends ContentDTO {
     protected boolean autoId;
     protected String examBoard;
     protected Set<String> stages;
-
-    @JsonCreator
-    public GlossaryTermDTO(@JsonProperty("explanation") ContentDTO explanation,
-                           @JsonProperty("examBoard") String examBoard,
-                           @Nullable @JsonProperty("stage") Set<String> stages) {
-        this.explanation = explanation;
-        this.examBoard = examBoard;
-        this.stages = stages;
-    }
 
     public ContentDTO getExplanation() {
         return this.explanation;

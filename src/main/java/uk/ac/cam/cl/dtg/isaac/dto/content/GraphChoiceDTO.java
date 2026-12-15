@@ -27,13 +27,6 @@ public class GraphChoiceDTO extends ChoiceDTO {
     private String graphSpec;
 
     /**
-     * Default constructor required for mapping.
-     */
-    public GraphChoiceDTO() {
-
-    }
-
-    /**
      * Gets the graph data.
      *
      * @return the graph data.
@@ -51,5 +44,4 @@ public class GraphChoiceDTO extends ChoiceDTO {
     public final void setGraphSpec(final String graphSpec) {
         this.graphSpec = graphSpec;
     }
-
 }

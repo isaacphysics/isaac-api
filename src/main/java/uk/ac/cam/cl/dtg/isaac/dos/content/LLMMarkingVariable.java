@@ -10,9 +10,6 @@ public class LLMMarkingVariable extends LLMMarkingExpression {
     private String type;
     private String name;
 
-    public LLMMarkingVariable() {
-    }
-
     @Override
     public String getType() {
         return type;

@@ -24,13 +24,6 @@ public class AnvilAppDTO extends ContentDTO {
     private String appAccessKey;
 
     /**
-     * AnvilAppDTO.
-     */
-    public AnvilAppDTO() {
-
-    }
-
-    /**
      * Gets the appId.
      * 
      * @return the appId
