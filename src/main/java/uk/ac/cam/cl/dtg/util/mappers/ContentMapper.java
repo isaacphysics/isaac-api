@@ -185,6 +185,7 @@ public interface ContentMapper {
     @SubclassMapping(source = IsaacCard.class, target = IsaacCardDTO.class)
     @SubclassMapping(source = IsaacCardDeck.class, target = IsaacCardDeckDTO.class)
     @SubclassMapping(source = IsaacFeaturedProfile.class, target = IsaacFeaturedProfileDTO.class)
+    @SubclassMapping(source = IsaacImageCallout.class, target = IsaacImageCalloutDTO.class)
     @SubclassMapping(source = IsaacPageFragment.class, target = IsaacPageFragmentDTO.class)
     @SubclassMapping(source = IsaacPod.class, target = IsaacPodDTO.class)
     @SubclassMapping(source = IsaacQuizSection.class, target = IsaacQuizSectionDTO.class)
