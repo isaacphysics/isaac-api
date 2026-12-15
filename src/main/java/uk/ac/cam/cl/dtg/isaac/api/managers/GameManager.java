@@ -24,7 +24,6 @@ import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import uk.ac.cam.cl.dtg.isaac.dao.GameboardPersistenceManager;
-import uk.ac.cam.cl.dtg.isaac.dos.AudienceContext;
 import uk.ac.cam.cl.dtg.isaac.dos.GameboardContentDescriptor;
 import uk.ac.cam.cl.dtg.isaac.dos.IsaacQuestionPage;
 import uk.ac.cam.cl.dtg.isaac.dos.IsaacQuickQuestion;
@@ -770,17 +769,15 @@ public class GameManager {
      *
      * @param questions list of questions.
      * @param userQuestionAttempts the user's question attempt history.
-     * @param gameFilter optional filter for deriving a context for viewing users.
      * @return list of augmented gameboard items.
      */
     public List<GameboardItem> getGameboardItemProgress(
             @NotNull final List<ContentDTO> questions,
-            final Map<String, ? extends Map<String, ? extends List<QuestionValidationResponse>>> userQuestionAttempts,
-            @Nullable final GameFilter gameFilter) {
+            final Map<String, ? extends Map<String, ? extends List<QuestionValidationResponse>>> userQuestionAttempts) {
 
         return questions.stream()
                 .map(q -> this.gameboardPersistenceManager.convertToGameboardItem(
-                        q, new GameboardContentDescriptor(q.getId(), QUESTION_TYPE, AudienceContext.fromFilter(gameFilter))))
+                        q, new GameboardContentDescriptor(q.getId(), QUESTION_TYPE)))
                 .map(questionItem -> {
                     try {
                         this.augmentGameItemWithAttemptInformation(questionItem, userQuestionAttempts);

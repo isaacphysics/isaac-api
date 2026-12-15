@@ -82,7 +82,7 @@ public class FastTrackManger {
     /**
      * Retrieve fasttrack concept progress
      *
-     * @param gameboard which holds the "top ten" questions and a filter for context.
+     * @param gameboard which holds the "top ten" questions.
      * @param conceptTitle concept title.
      * @param userQuestionAttempts - the map of user's question attempts.
      * @return list of gameboard items.
@@ -96,7 +96,7 @@ public class FastTrackManger {
         List<ContentDTO> fastTrackAssociatedQuestions =
                 this.getFastTrackConceptQuestions(gameboard.getId(), levelFilters, conceptTitle);
         return gameboardManager.getGameboardItemProgress(
-                fastTrackAssociatedQuestions, userQuestionAttempts, gameboard.getGameFilter());
+                fastTrackAssociatedQuestions, userQuestionAttempts);
     }
 
     /**

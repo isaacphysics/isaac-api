@@ -35,7 +35,6 @@ public class GameboardItem {
     private String description;
     private List<String> tags;
     private List<AudienceContext> audience;
-    private AudienceContext creationContext;
 
     private Integer level;
     private Integer difficulty;
@@ -76,7 +75,6 @@ public class GameboardItem {
             {
                 this.setId(contentDescriptor.getId());
                 this.setContentType(contentDescriptor.getContentType());
-                this.setCreationContext(contentDescriptor.getContext());
             }
         };
     }
@@ -96,7 +94,6 @@ public class GameboardItem {
         this.setAudience(original.getAudience());
         this.setLevel(original.getLevel());
         this.setDifficulty(original.getDifficulty());
-        this.setCreationContext(original.getCreationContext());
         this.setQuestionPartsCorrect(original.getQuestionPartsCorrect());
         this.setQuestionPartsIncorrect(original.getQuestionPartsIncorrect());
         this.setQuestionPartsNotAttempted(original.getQuestionPartsNotAttempted());
@@ -432,14 +429,6 @@ public class GameboardItem {
 
     public void setAudience(List<AudienceContext> audience) {
         this.audience = audience;
-    }
-
-    public AudienceContext getCreationContext() {
-        return creationContext;
-    }
-
-    public void setCreationContext(AudienceContext creationContext) {
-        this.creationContext = creationContext;
     }
 
     @Override

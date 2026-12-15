@@ -59,7 +59,6 @@ public interface AssignmentMapper {
 
     // Handle mapping the "content" field for GameboardD(T)Os
 
-    @Mapping(source = "creationContext", target = "context")
     GameboardContentDescriptor mapToGameboardContentDescriptor(GameboardItem source);
 
     @Mapping(target = "title", ignore = true)
@@ -79,6 +78,5 @@ public interface AssignmentMapper {
     @Mapping(target = "deprecated", ignore = true)
     @Mapping(target = "supersededBy", ignore = true)
     @Mapping(target = "audience", ignore = true)
-    @Mapping(source = "context", target = "creationContext")
     GameboardItem mapToGameboardItem(GameboardContentDescriptor source);
 }

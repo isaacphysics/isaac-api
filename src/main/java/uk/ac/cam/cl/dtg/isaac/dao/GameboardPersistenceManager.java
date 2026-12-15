@@ -186,7 +186,7 @@ public class GameboardPersistenceManager {
         // Map each question into an IsaacQuestionInfo object
         for (GameboardItem c : gameboard.getContents()) {
             gameboardToSave.getContents().add(
-                    new GameboardContentDescriptor(c.getId(), c.getContentType(), c.getCreationContext()));
+                    new GameboardContentDescriptor(c.getId(), c.getContentType()));
         }
 
         // This operation may not be atomic due to underlying DB. Gameboard create first then link to user view second.
@@ -555,7 +555,7 @@ public class GameboardPersistenceManager {
                 // If the question can no longer be found, simply pretend it isn't there:
                 ContentDTO question = allQuestions.get(originalItem.getId());
                 if (question != null) {
-                    GameboardContentDescriptor contentDescriptor = new GameboardContentDescriptor(originalItem.getId(), originalItem.getContentType(), originalItem.getCreationContext());
+                    GameboardContentDescriptor contentDescriptor = new GameboardContentDescriptor(originalItem.getId(), originalItem.getContentType());
                     GameboardItem newItem = this.convertToGameboardItem(question, contentDescriptor);
                     newContents.add(newItem);
                 } else {
@@ -579,7 +579,6 @@ public class GameboardPersistenceManager {
         GameboardItem questionInfo = mapper.map(content, GameboardItem.class);
         if (contentDescriptor != null) {
             questionInfo.setContentType(contentDescriptor.getContentType());
-            questionInfo.setCreationContext(contentDescriptor.getContext());
         }
         return questionInfo;
     }
@@ -705,7 +704,7 @@ public class GameboardPersistenceManager {
         // Map each question into an GameboardItem object
         for (GameboardItem c : gameboardDTO.getContents()) {
             gameboardDO.getContents().add(
-                    new GameboardContentDescriptor(c.getId(), c.getContentType(), c.getCreationContext()));
+                    new GameboardContentDescriptor(c.getId(), c.getContentType()));
         }
 
         return gameboardDO;
