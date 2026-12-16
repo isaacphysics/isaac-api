@@ -22,16 +22,6 @@ public class CoordinateItem extends Item {
     }
 
     /**
-     * @param x
-     * @param y
-     */
-    @Deprecated
-    public CoordinateItem(final String x, final String y) {
-        this.x = x;
-        this.y = y;
-    }
-
-    /**
      * @return the x
      */
     @Deprecated
