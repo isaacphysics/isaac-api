@@ -21,6 +21,10 @@ public class CoordinateItem extends Item {
     public CoordinateItem() {
     }
 
+    public CoordinateItem(List<String> coordinates) {
+        this.coordinates = coordinates;
+    }
+
     /**
      * @return the x
      */
@@ -58,10 +62,6 @@ public class CoordinateItem extends Item {
     }
 
     public void setCoordinates(List<String> coordinates) {
-        this.coordinates = coordinates;
-    }
-
-    public CoordinateItem(List<String> coordinates) {
         this.coordinates = coordinates;
     }
 
