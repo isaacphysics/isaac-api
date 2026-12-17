@@ -1,7 +1,10 @@
 package uk.ac.cam.cl.dtg.isaac.api;
 
+import org.apache.commons.lang3.tuple.Pair;
+import org.eclipse.jetty.server.Server;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import uk.ac.cam.cl.dtg.isaac.dos.users.EmailVerificationStatus;
 import uk.ac.cam.cl.dtg.isaac.dto.users.RegisteredUserDTO;
 import uk.ac.cam.cl.dtg.segue.api.AuthenticationFacade;
 import uk.ac.cam.cl.dtg.segue.auth.AuthenticationProvider;
@@ -151,6 +154,31 @@ public class AuthenticationFacadeIT extends IsaacIntegrationTestWithREST {
 
                     response.assertError(noUserMessage, Response.Status.UNAUTHORIZED);
                     response.assertNoUserLoggedIn();
+                }
+
+                @Test
+                public void ageRestrictedTrue_registersUserWithAgeRestrictedStatus() throws Exception {
+                    providersToRegister.put(AuthenticationProvider.MICROSOFT, msAuth().mockExchange(
+                            token.valid(s -> s, u -> {
+                                u.put("oid", UUID.randomUUID().toString());
+                                u.put("email", "test@isaacphysics.org");
+                                u.put("given_name", "New");
+                                u.put("family_name", "Student");
+                                return null;
+                            })));
+
+                    Pair<Server, KeySetServlet> keySetServer = KeySetServlet.startServer(8888, List.of(validSigningKey));
+                    registerCleanup(() -> keySetServer.getLeft().stop());
+
+                    TestClient client = subject().client();
+                    TestResponse authResponse = client.get("/auth/microsoft/authenticate?signup=true&isAgeRestricted=true");
+                    String redirectUrl = authResponse.readEntity(Map.class).get(REDIRECT_URL).toString();
+                    String state = redirectUrl.split("state=")[1].split("&")[0];
+
+                    TestResponse callbackResponse = client.get("/auth/microsoft/callback?state=" + state + "&code=123");
+
+                    RegisteredUserDTO user = callbackResponse.readEntity(RegisteredUserDTO.class);
+                    assertEquals(EmailVerificationStatus.AGE_RESTRICTED, user.getEmailVerificationStatus());
                 }
             }
 

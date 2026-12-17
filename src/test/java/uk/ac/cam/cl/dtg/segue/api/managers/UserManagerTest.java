@@ -229,22 +229,27 @@ public class UserManagerTest {
     public final void authenticate_badProviderGiven_authenticationProviderException() throws Exception {
         UserAccountManager userManager = buildTestUserManager();
 
+        HttpSession dummySession = createMock(HttpSession.class);
         HttpServletRequest request = createMock(HttpServletRequest.class);
 
         String someInvalidProvider = "BAD_PROVIDER!!";
 
-        replay(request);
+        expect(request.getSession()).andReturn(dummySession).once();
+        dummySession.setAttribute(Constants.AGE_RESTRICTED_PARAM_NAME, false);
+        expectLastCall().once();
+
+        replay(dummySession, request);
         replay(dummyQuestionDatabase);
 
         // Act
         try {
-            userManager.authenticate(request, someInvalidProvider, false);
+            userManager.authenticate(request, someInvalidProvider, false, false);
             fail("Exception expected");
         } catch (AuthenticationProviderMappingException e) {
             // pass
         }
        
-        verify(dummyQuestionDatabase, request);
+        verify(dummyQuestionDatabase, dummySession, request);
     }
 
     /**
@@ -285,7 +290,7 @@ public class UserManagerTest {
         replay(dummyAuth);
 
         // Act
-        URI redirectURI = userManager.authenticate(request, someValidProviderString, false);
+        URI redirectURI = userManager.authenticate(request, someValidProviderString, false, false);
 
         // Assert
         verify(dummyQuestionDatabase, request);
@@ -351,6 +356,7 @@ public class UserManagerTest {
         // Mock CSRF checks
         expect(dummySession.getAttribute(Constants.STATE_PARAM_NAME)).andReturn(CSRF_TEST_VALUE).atLeastOnce();
         expect(request.getParameter(Constants.STATE_PARAM_NAME)).andReturn(CSRF_TEST_VALUE).atLeastOnce();
+        expect(dummySession.getAttribute(Constants.AGE_RESTRICTED_PARAM_NAME)).andReturn(false).atLeastOnce();
 
         // Mock URL params extract stuff
         expect(request.getQueryString()).andReturn(validQueryStringFromProvider).atLeastOnce();
@@ -362,7 +368,7 @@ public class UserManagerTest {
         // Mock exchange code for token call
         expect(dummyAuth.exchangeCode(someAuthCode)).andReturn(someProviderGeneratedLookupValue).atLeastOnce();
 
-        expect(((IFederatedAuthenticator) dummyAuth).getAuthenticationProvider())
+        expect((dummyAuth).getAuthenticationProvider())
                 .andReturn(AuthenticationProvider.TEST).atLeastOnce();
 
         expect(dummyAuth.getFriendlyName()).andReturn("Test").atLeastOnce();
@@ -372,7 +378,7 @@ public class UserManagerTest {
                 "TestLastName", "test@test.com", EmailVerificationStatus.VERIFIED, Role.STUDENT, new Date(), Gender.MALE, null, false);
 
         // Mock get User Information from provider call
-        expect(((IFederatedAuthenticator) dummyAuth).getUserInfo(someProviderGeneratedLookupValue)).andReturn(
+        expect((dummyAuth).getUserInfo(someProviderGeneratedLookupValue, false)).andReturn(
                 providerUser).atLeastOnce();
 
         // Expect this to be a new user and to register them (i.e. return null
@@ -456,6 +462,7 @@ public class UserManagerTest {
 
         // Mock CSRF checks
         expect(dummySession.getAttribute(Constants.STATE_PARAM_NAME)).andReturn(CSRF_TEST_VALUE).atLeastOnce();
+        expect(dummySession.getAttribute(Constants.AGE_RESTRICTED_PARAM_NAME)).andReturn(false).atLeastOnce();
 
         expect(request.getParameter(Constants.STATE_PARAM_NAME)).andReturn(someInvalidCSRFValue).atLeastOnce();
 
@@ -498,6 +505,7 @@ public class UserManagerTest {
 
         // Mock CSRF checks
         expect(dummySession.getAttribute(Constants.STATE_PARAM_NAME)).andReturn(null).atLeastOnce();
+        expect(dummySession.getAttribute(Constants.AGE_RESTRICTED_PARAM_NAME)).andReturn(false).atLeastOnce();
         expect(request.getParameter(Constants.STATE_PARAM_NAME)).andReturn(CSRF_TEST_VALUE).atLeastOnce();
 
         replay(dummySession);

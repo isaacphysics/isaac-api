@@ -237,7 +237,8 @@ public class UserAuthenticationManager {
      * @throws AuthenticationCodeException
      *             - as per exception description.
      */
-    public UserFromAuthProvider getThirdPartyUserInformation(final HttpServletRequest request, final String provider)
+    public UserFromAuthProvider getThirdPartyUserInformation(final HttpServletRequest request, final String provider,
+                                                             final boolean isAgeRestricted)
             throws AuthenticationProviderMappingException, AuthenticatorSecurityException, NoUserException,
             IOException, AuthenticationCodeException, CodeExchangeException,
             CrossSiteRequestForgeryException {
@@ -258,7 +259,7 @@ public class UserAuthenticationManager {
                     + provider + " is unknown");
         }
 
-        UserFromAuthProvider userFromProvider = oauthProvider.getUserInfo(providerSpecificUserLookupReference);
+        UserFromAuthProvider userFromProvider = oauthProvider.getUserInfo(providerSpecificUserLookupReference, isAgeRestricted);
         return userFromProvider;
     }
 
