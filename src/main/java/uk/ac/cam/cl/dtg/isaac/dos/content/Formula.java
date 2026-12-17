@@ -28,11 +28,7 @@ import uk.ac.cam.cl.dtg.isaac.dto.content.FormulaDTO;
 public class Formula extends Choice {
     private String pythonExpression;
     private boolean requiresExactMatch;
-    
-    public Formula() {
-        
-    }
-    
+
     /**
      * @return the pythonExpression
      */
@@ -62,5 +58,4 @@ public class Formula extends Choice {
     public void setRequiresExactMatch(boolean requiresExactMatch) {
         this.requiresExactMatch = requiresExactMatch;
     }
-
 }

@@ -5,9 +5,6 @@ public class LLMFreeTextMarkSchemeEntryDTO {
     private String shortDescription;
     private Integer marks;
 
-    public LLMFreeTextMarkSchemeEntryDTO() {
-    }
-
     public String getJsonField() {
         return jsonField;
     }

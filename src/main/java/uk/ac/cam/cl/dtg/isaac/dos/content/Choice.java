@@ -29,13 +29,6 @@ public class Choice extends Content {
     protected ContentBase explanation;
 
     /**
-     * Default Constructor required for mappers.
-     */
-    public Choice() {
-
-    }
-
-    /**
      * Gets the correct.
      * 
      * @return the correct

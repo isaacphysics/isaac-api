@@ -15,9 +15,6 @@
  */
 package uk.ac.cam.cl.dtg.isaac.dto.content;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 /**
  * Code snippet is a special type of content
  *
@@ -27,16 +24,6 @@ public class CodeSnippetDTO extends ContentDTO {
     protected String code;
     protected boolean disableHighlighting;
     protected String url;
-
-    @JsonCreator
-    public CodeSnippetDTO(@JsonProperty("language") String language, @JsonProperty("code") String code,
-                          @JsonProperty("disableHighlighting") Boolean disableHighlighting,
-                          @JsonProperty("url") String url) {
-        this.language = language;
-        this.code = code;
-        this.disableHighlighting = disableHighlighting;
-        this.url = url;
-    }
 
     public String getLanguage() {
         return this.language;

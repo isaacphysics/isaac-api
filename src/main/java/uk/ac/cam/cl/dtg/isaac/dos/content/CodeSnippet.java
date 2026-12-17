@@ -30,13 +30,6 @@ public class CodeSnippet extends Content {
     protected String url;
 
     /**
-     * Default constructor, required for mappers.
-     */
-    public CodeSnippet() {
-
-    }
-
-    /**
      * Gets the language.
      *
      * @return the language

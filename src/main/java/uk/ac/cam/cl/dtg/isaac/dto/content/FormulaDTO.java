@@ -24,13 +24,6 @@ public class FormulaDTO extends ChoiceDTO {
     private boolean requiresExactMatch;
 
     /**
-     * Default constructor required for mapping.
-     */
-    public FormulaDTO() {
-
-    }
-
-    /**
      * Gets the python expression.
      *
      * @return the python expression

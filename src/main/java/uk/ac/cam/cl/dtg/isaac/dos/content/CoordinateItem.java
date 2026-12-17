@@ -21,14 +21,8 @@ public class CoordinateItem extends Item {
     public CoordinateItem() {
     }
 
-    /**
-     * @param x
-     * @param y
-     */
-    @Deprecated
-    public CoordinateItem(final String x, final String y) {
-        this.x = x;
-        this.y = y;
+    public CoordinateItem(List<String> coordinates) {
+        this.coordinates = coordinates;
     }
 
     /**
@@ -68,10 +62,6 @@ public class CoordinateItem extends Item {
     }
 
     public void setCoordinates(List<String> coordinates) {
-        this.coordinates = coordinates;
-    }
-
-    public CoordinateItem(List<String> coordinates) {
         this.coordinates = coordinates;
     }
 

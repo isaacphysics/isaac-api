@@ -32,10 +32,6 @@ public class Question extends Content {
     protected Integer passMark;
 
 
-    public Question() {
-
-    }
-
     /**
      * Gets the answer.
      * 
@@ -107,5 +103,4 @@ public class Question extends Content {
      *            the passMark to set
      */
     public void setPassMark(Integer passMark) { this.passMark = passMark; }
-
 }

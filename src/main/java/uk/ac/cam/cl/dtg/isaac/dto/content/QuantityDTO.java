@@ -23,13 +23,6 @@ public class QuantityDTO extends ChoiceDTO {
     private String units;
 
     /**
-     * Default constructor required for mapping.
-     */
-    public QuantityDTO() {
-
-    }
-
-    /**
      * Gets the units.
      * 
      * @return the units

@@ -20,11 +20,4 @@ package uk.ac.cam.cl.dtg.isaac.dto.content;
  *
  */
 public class ParsonsChoiceDTO extends ItemChoiceDTO {
-
-    /**
-     * Default constructor required for mapping.
-     */
-    public ParsonsChoiceDTO() {
-    }
-
 }

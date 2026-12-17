@@ -28,13 +28,6 @@ public class AnvilApp extends Content {
     private String appAccessKey;
 
     /**
-	 * AnvilApp.
-	 */
-    public AnvilApp() {
-
-    }
-
-    /**
      * Gets the appId.
      * 
      * @return the appId

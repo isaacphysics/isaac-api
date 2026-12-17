@@ -32,13 +32,6 @@ public class ChoiceQuestionDTO extends QuestionDTO {
     protected Boolean randomiseChoices;
 
     /**
-     * Default Constructor for mappers.
-     */
-    public ChoiceQuestionDTO() {
-
-    }
-
-    /**
      * Gets the choices. Defaults to not return choices.
      * Manually unignore, e.g. multi-choice questions
      * @return the choices
@@ -77,5 +70,4 @@ public class ChoiceQuestionDTO extends QuestionDTO {
     public void setRandomiseChoices(final Boolean randomiseChoices) {
         this.randomiseChoices = randomiseChoices;
     }
-
 }

@@ -20,11 +20,6 @@ public class ChemicalFormulaDTO extends ChoiceDTO {
     private String mhchemExpression;
 
     /**
-     * Default constructor required for mapping.
-     */
-    public ChemicalFormulaDTO() {}
-
-    /**
      * Gets the mhchem expression.
      *
      * @return the mhchem expression

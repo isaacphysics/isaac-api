@@ -30,20 +30,6 @@ public class Notification extends Content {
     private Date expiry;
     
     /**
-     * @param value - of the content
-     */
-    public Notification(final String value) {
-        super(value);
-    }
-
-    /**
-     * Default constructor.
-     */
-    public Notification() {
-
-    }
-
-    /**
      * Gets the externalReference.
      * 
      * @return the externalReference

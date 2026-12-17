@@ -14,8 +14,6 @@ public class InlineRegion extends Content {
     private List<IsaacQuestionBase> inlineQuestions;
     private List<ContentBase> hints;
 
-    public InlineRegion() {}
-
     public List<IsaacQuestionBase> getInlineQuestions() {
         return inlineQuestions;
     }

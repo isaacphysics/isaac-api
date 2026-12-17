@@ -23,10 +23,6 @@ import uk.ac.cam.cl.dtg.isaac.dos.content.Content;
 public class DetailedQuizSummaryDTO extends QuizSummaryDTO {
     private Content rubric;
 
-    public DetailedQuizSummaryDTO() {
-
-    }
-
     public Content getRubric() {
         return rubric;
     }

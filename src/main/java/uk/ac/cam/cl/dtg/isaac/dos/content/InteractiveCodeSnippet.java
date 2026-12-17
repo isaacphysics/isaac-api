@@ -31,13 +31,6 @@ public class InteractiveCodeSnippet extends CodeSnippet {
     protected Boolean wrapCodeInMain;
     protected String dataUrl;
 
-    /**
-     * Default constructor, required for mappers.
-     */
-    public InteractiveCodeSnippet() {
-
-    }
-
     public String getSetupCode() {
         return setupCode;
     }

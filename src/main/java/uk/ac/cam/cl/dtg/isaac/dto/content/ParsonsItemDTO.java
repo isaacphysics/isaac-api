@@ -23,12 +23,6 @@ public class ParsonsItemDTO extends ItemDTO {
 
     private Integer indentation;
 
-    /**
-     * Default constructor required for mapping.
-     */
-    public ParsonsItemDTO() {
-    }
-
     public Integer getIndentation() {
         return indentation;
     }

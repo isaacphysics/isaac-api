@@ -23,13 +23,6 @@ public class StringChoiceDTO extends ChoiceDTO {
     private boolean caseInsensitive;
 
     /**
-     * Default constructor required for mapping.
-     */
-    public StringChoiceDTO() {
-
-    }
-
-    /**
      * @return Whether this string choice should allow any case to match.
      */
     public boolean isCaseInsensitive() {

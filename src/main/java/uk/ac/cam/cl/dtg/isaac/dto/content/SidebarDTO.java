@@ -6,12 +6,6 @@ public class SidebarDTO extends ContentDTO {
 
     private List<SidebarEntryDTO> sidebarEntries;
 
-    /**
-     * Default constructor for mapping.
-     */
-    public SidebarDTO() {
-    }
-
     public List<SidebarEntryDTO> getSidebarEntries() {
         return sidebarEntries;
     }

@@ -26,12 +26,6 @@ public class ItemChoiceDTO extends ChoiceDTO {
     private Boolean allowSubsetMatch;
     private List<ItemDTO> items;
 
-    /**
-     * Default constructor required for mapping.
-     */
-    public ItemChoiceDTO() {
-    }
-
     public List<ItemDTO> getItems() {
         return items;
     }

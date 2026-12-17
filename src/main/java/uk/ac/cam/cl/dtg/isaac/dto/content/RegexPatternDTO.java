@@ -25,13 +25,6 @@ public class RegexPatternDTO extends ChoiceDTO {
     private Boolean matchWholeString;
 
     /**
-     * Default constructor required for mapping.
-     */
-    public RegexPatternDTO() {
-
-    }
-
-    /**
      * @return Whether this regex choice should allow any case to match.
      */
     public Boolean isCaseInsensitive() {

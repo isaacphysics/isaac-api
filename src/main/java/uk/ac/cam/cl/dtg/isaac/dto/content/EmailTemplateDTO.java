@@ -17,9 +17,6 @@ package uk.ac.cam.cl.dtg.isaac.dto.content;
 
 import uk.ac.cam.cl.dtg.isaac.dos.content.JsonContentType;
 
-import java.util.List;
-import java.util.Set;
-
 /**
  * EmailTemplate.
  * 
@@ -35,35 +32,6 @@ public class EmailTemplateDTO extends ContentDTO {
     private String replyToEmailAddress;
     private String replyToName;
     
-    /**
-     * EmailTemplate.
-     * 
-     * @param _id
-     * @param id
-     * @param title
-     * @param subtitle
-     * @param type
-     * @param author
-     * @param encoding
-     * @param canonicalSourceFile
-     * @param layout
-     * @param children
-     * @param value
-     * @param attribution
-     * @param relatedContent
-     * @param published
-     * @param tags
-     * @param level
-     */
-    public EmailTemplateDTO(final String _id, final String id, final String title, final String subtitle,
-            final String type, final String author, final String encoding, final String canonicalSourceFile,
-            final String layout, final List<ContentBaseDTO> children, final String value, final String attribution,
-            final List<ContentSummaryDTO> relatedContent, final Boolean published,
-            final Set<String> tags, final Integer level) {
-        super(id, title, subtitle, type, author, encoding, canonicalSourceFile, layout, children, value,
-                attribution, relatedContent, published, tags, level);
-    }
-
     /**
      * @param value
      */

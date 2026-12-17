@@ -10,12 +10,6 @@ public class Sidebar extends Content {
 
     private List<SidebarEntry> sidebarEntries;
 
-    /**
-     * Default constructor for mapping.
-     */
-    public Sidebar() {
-    }
-
     public List<SidebarEntry> getSidebarEntries() {
         return sidebarEntries;
     }

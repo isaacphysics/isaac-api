@@ -28,12 +28,6 @@ import java.util.List;
 public class DndChoice extends Choice {
     private List<DndItem> items;
 
-    /**
-     * Default constructor required for mapping.
-     */
-    public DndChoice() {
-    }
-
     public List<DndItem> getItems() {
         return items;
     }

@@ -8,9 +8,6 @@ public class LLMFreeTextMarkSchemeEntry {
     private String shortDescription;
     private Integer marks;
 
-    public LLMFreeTextMarkSchemeEntry() {
-    }
-
     public String getJsonField() {
         return jsonField;
     }
