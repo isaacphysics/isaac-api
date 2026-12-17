@@ -391,7 +391,7 @@ public class AuthenticationFacade extends AbstractSegueFacade {
 
         // Stop users logging in who have already locked their account.
         if (misuseMonitor.hasMisused(email.toLowerCase(), SegueLoginMisuseHandler.class.getSimpleName())) {
-            log.error("Login Blocked for ({}). Rate limited - too many login attempts for this email!", email);
+            log.warn("Login Blocked for ({}). Rate limited - too many login attempts for this email!", email);
             return SegueErrorResponse.getRateThrottledResponse(rateThrottleMessage);
         }
 
