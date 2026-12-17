@@ -401,7 +401,7 @@ public class AuthenticationFacade extends AbstractSegueFacade {
             misuseMonitor.notifyEvent(SITEWIDE_MISUSE, SegueLoginSitewideMisuseHandler.class.getSimpleName());
         } catch (SegueResourceMisuseException e) {
             log.error("Login Blocked for ({}) due to sitewide rate limiting.", email);
-            String message = "Please try again later.";
+            String message = "We're having trouble logging you in. Please try again later.";
             return SegueErrorResponse.getRateThrottledResponse(message);
         }
 
