@@ -107,9 +107,9 @@ public class QuestionFacadeIT extends IsaacIntegrationTestWithREST {
         @ParameterizedTest
         @CsvSource(value = {
             "{\"type\": \"dndChoice\", \"items\": [{\"dropZoneId\": \"leg_1\"}]}"
-                + "|You provided an answer in an unrecognised format.",
+                + "|Your answer is not in a recognised format.",
             "{\"type\": \"dndChoice\", \"items\": [{\"id\": \"6d3d\"}]}"
-                + "|You provided an answer in an unrecognised format."
+                + "|Your answer is not in a recognised format."
         }, delimiter = '|')
         public void badRequest_IncorrectReturnedWithExplanation(
             final String answerStr, final String emsg
