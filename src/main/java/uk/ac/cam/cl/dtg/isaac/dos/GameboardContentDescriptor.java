@@ -1,18 +1,19 @@
 package uk.ac.cam.cl.dtg.isaac.dos;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@JsonIgnoreProperties({"context"})
 public class GameboardContentDescriptor {
     private String id;
     private String contentType;
-    private AudienceContext context;
 
     // Empty constructor necessary fot mappers
     public GameboardContentDescriptor() {
     }
 
-    public GameboardContentDescriptor(String id, String contentType, AudienceContext context) {
+    public GameboardContentDescriptor(String id, String contentType) {
         this.id = id;
         this.contentType = contentType;
-        this.context = context;
     }
 
     public String getId() {
@@ -31,20 +32,11 @@ public class GameboardContentDescriptor {
         this.contentType = contentType;
     }
 
-    public AudienceContext getContext() {
-        return context;
-    }
-
-    public void setContext(AudienceContext context) {
-        this.context = context;
-    }
-
     @Override
     public String toString() {
         return "GameboardContentDescriptor[" +
                 "id='" + id + '\'' +
                 ", contentType='" + contentType + '\'' +
-                ", context=" + context +
                 ']';
     }
 }
