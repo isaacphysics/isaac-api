@@ -5,7 +5,7 @@
   production/start.d/cross-origin.ini enables. This mirrors that file's settings, but also allows http://localhost.
   Origin patterns are Java regular expressions, matched against the whole Origin header.
 -->
-<Configure class="org.eclipse.jetty.ee10.webapp.WebAppContext">
+<Configure class="org.eclipse.jetty.ee11.webapp.WebAppContext">
   <Call name="insertHandler">
     <Arg>
       <New class="org.eclipse.jetty.server.handler.CrossOriginHandler">
