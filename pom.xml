@@ -83,12 +83,6 @@
         </dependency>
 
         <dependency>
-            <groupId>org.eclipse.jetty.ee10</groupId>
-            <artifactId>jetty-ee10-servlets</artifactId>
-            <version>${jetty-version}</version>
-        </dependency>
-
-        <dependency>
             <groupId>org.jboss.resteasy</groupId>
             <artifactId>resteasy-client</artifactId>
             <version>${resteasy.version}</version>
@@ -764,6 +758,19 @@
                 <!-- Override the web.xml property locally: -->
                 <web.xml>${web.xml.local}</web.xml>
             </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.eclipse.jetty.ee10</groupId>
+                        <artifactId>jetty-ee10-maven-plugin</artifactId>
+                        <version>${jetty-version}</version>
+                        <configuration>
+                            <!-- CORS for jetty:run; in Docker the image's Jetty base sets this up instead: -->
+                            <contextXml>${project.basedir}/src/main/jetty/local/cross-origin-context.xml</contextXml>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
 
         <profile>

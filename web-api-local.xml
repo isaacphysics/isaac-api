@@ -2,31 +2,6 @@
 <!-- API CONFIG -->
 <web-app xmlns="http://java.sun.com/xml/ns/j2ee" version="3.0">
 
-    <filter>
-        <filter-name>cross-origin</filter-name>
-        <filter-class>org.eclipse.jetty.ee10.servlets.CrossOriginFilter</filter-class>
-        <init-param>
-            <param-name>allowedMethods</param-name>
-            <param-value>GET,POST,DELETE,PUT,HEAD</param-value>
-        </init-param>
-        <init-param>
-            <param-name>allowedOrigins</param-name>
-            <param-value>(https://*.(isaacphysics|isaacscience|adacomputerscience).org|http://localhost:[0-9]+)</param-value>
-        </init-param>
-        <init-param>
-            <param-name>exposedHeaders</param-name>
-            <param-value>X-Session-Expires</param-value>
-        </init-param>
-        <init-param>
-            <param-name>chainPreflight</param-name>
-            <param-value>false</param-value>
-        </init-param>
-    </filter>
-    <filter-mapping>
-        <filter-name>cross-origin</filter-name>
-        <url-pattern>/*</url-pattern>
-    </filter-mapping>
-
     <servlet>
         <servlet-name>Isaac</servlet-name>
         <servlet-class>org.jboss.resteasy.plugins.server.servlet.HttpServletDispatcher</servlet-class>
