@@ -12,14 +12,17 @@ COPY . /isaac-api
 RUN mvn package -Dmaven.test.skip=true -Dsegue.version=$BUILD_VERSION -P $BUILD_TARGET
 
 FROM jetty:12.1.16-jdk25-eclipse-temurin
+ARG BUILD_TARGET
 USER root
 COPY --from=builder /isaac-api/target/isaac-api.war /var/lib/jetty/webapps/isaac-api.war
 RUN chmod 755 /var/lib/jetty/webapps/*
 RUN chown jetty /var/lib/jetty/webapps/*
 
-# initialise logging for jetty (including approving third-party licensed code) and add jetty log4j config and ee10 modules:
-RUN java -jar "$JETTY_HOME/start.jar" --add-modules=logging-log4j2,ee10-webapp,ee10-deploy,ee10-websocket-jetty --approve-all-licenses
-COPY src/main/resources/log4j2-jetty-only.xml $JETTY_BASE/resources/log4j2.xml
+# add the jetty base config (modules, logging and, for some targets, CORS); see src/main/jetty/README.md:
+COPY src/main/jetty/common/ $JETTY_BASE/
+COPY src/main/jetty/$BUILD_TARGET/ $JETTY_BASE/
+# download files the enabled modules need, e.g. the log4j jars (approving their third-party licenses):
+RUN java -jar "$JETTY_HOME/start.jar" --create-files --approve-all-licenses
 
 # prepare things so that jetty runs in the docker entrypoint
 USER jetty
