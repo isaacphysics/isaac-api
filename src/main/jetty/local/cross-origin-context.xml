@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "https://jetty.org/configure_10_0.dtd">
+<!--
+  CORS for `mvn jetty:run -P local`, which doesn't use a Jetty base and so can't use the cross-origin module that
+  production/start.d/cross-origin.ini enables. This mirrors that file's settings, but also allows http://localhost.
+  Origin patterns are Java regular expressions, matched against the whole Origin header.
+-->
+<Configure class="org.eclipse.jetty.ee10.webapp.WebAppContext">
+  <Call name="insertHandler">
+    <Arg>
+      <New class="org.eclipse.jetty.server.handler.CrossOriginHandler">
+        <Call name="setAllowedOriginPatterns">
+          <Arg type="Set">
+            <Call class="org.eclipse.jetty.util.StringUtil" name="csvSplit">
+              <Arg>https://([^/]+[.])?(isaacphysics|isaacscience|adacomputerscience)[.]org,http://localhost:[0-9]+</Arg>
+            </Call>
+          </Arg>
+        </Call>
+        <Call name="setAllowedMethods">
+          <Arg type="Set">
+            <Call class="org.eclipse.jetty.util.StringUtil" name="csvSplit"><Arg>GET,POST,DELETE,PUT,HEAD</Arg></Call>
+          </Arg>
+        </Call>
+        <Call name="setAllowedHeaders">
+          <Arg type="Set">
+            <Call class="org.eclipse.jetty.util.StringUtil" name="csvSplit"><Arg>X-Requested-With,Content-Type,Accept,Origin</Arg></Call>
+          </Arg>
+        </Call>
+        <Call name="setExposedHeaders">
+          <Arg type="Set">
+            <Call class="org.eclipse.jetty.util.StringUtil" name="csvSplit"><Arg>X-Session-Expires</Arg></Call>
+          </Arg>
+        </Call>
+        <Set name="allowCredentials">true</Set>
+        <Call name="setPreflightMaxAge">
+          <Arg><Call class="java.time.Duration" name="ofSeconds"><Arg type="long">1800</Arg></Call></Arg>
+        </Call>
+      </New>
+    </Arg>
+  </Call>
+</Configure>
